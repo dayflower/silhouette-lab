@@ -75,6 +75,14 @@ for(let i=0;i<48;i++){
   }
   assert.equal(svg(a,{showHair:false,showClothing:false,showFacialHair:false}).match(/<path/g).length,1)
 }
+for(let i=0;i<100;i++){
+  const config={seed:'npc-'+i,gender:'female'}
+  const young=gen({...config,age:21}), old=gen({...config,age:95})
+  assert.equal(old.p.recession,young.p.recession)
+  assert.ok(old.p.volume<=young.p.volume)
+  if(young.paths.some(p=>p.name==='hair'))assert.ok(old.paths.some(p=>p.name==='hair'))
+}
+
 const regression=gen({seed:'638588',age:'child',gender:'male'})
 assert.ok(regression.L.tip[1]-regression.L.root[1]>10)
 assert.equal(errors.length,0)

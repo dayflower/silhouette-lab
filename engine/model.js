@@ -45,10 +45,14 @@ export function adjust(base,gender,age){
     round:base.round-.48*b,square:base.square+.4*b,neck:base.neck+.73*t,
     shoulders:base.shoulders+.61*t,development:base.development+.38*a,
     lips:base.lips-.27*b,length:base.length+.22*b}
+  // Taper thinning for sparse hair so aging alone cannot remove the hair layer.
+  const thinning=gender==='female'
+    ? Math.max(0,sex.volume+.5)*(.22+.16*sex.loss)
+    : .72+.7*sex.loss
   const aged={...sex,child,old,youth,
     hairLength:sex.hairLength-(gender==='female'?-.44:gender==='male'?.3:0),
-    volume:sex.volume-old*(.72+.7*sex.loss),
-    recession:sex.recession+old*(.73+.48*sex.loss),
+    volume:sex.volume-old*thinning,
+    recession:gender==='female'?sex.recession:sex.recession+old*(.73+.48*sex.loss),
     density:sex.density+(gender==='male'?.36:gender==='neutral'?-.1:-.91)-youth*.47,
     posture:sex.posture+.91*old-.32*youth,round:sex.round+.7*child,
     slope:sex.slope-.55*child,brow:sex.brow-.56*child,tip:sex.tip+.8*old-.52*child,

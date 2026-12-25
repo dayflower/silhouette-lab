@@ -6,7 +6,7 @@ The generator hashes the string seed, purpose and revision with a 32-bit FNV-sty
 
 The identity contains general morphology, local residuals, expression biases, aging rates and grooming traits. Three independent biases affect the upper face, jaw and frame. Masculine and feminine settings shift their means, while neutral uses the signed biases directly. Immaturity attenuates these effects. The model uses stylized artistic assumptions and has no clinical or demographic calibration.
 
-Representative ages are 7, 21, 42 and 78. Piecewise linear weights model childhood, youth and late adulthood with person-specific timing. Growth changes the relative positions of the brow, nose and chin. Youth reduces soft tissue. Late adulthood moves the head forward, changes the angle of the nose, recedes the mouth and adds submental fullness. Hair loss varies with the identity. Age never enters a random stream key. The same signed residual therefore persists as anatomy develops. Override values replace adjusted fields before clamping.
+Representative ages are 7, 21, 42 and 78. Piecewise linear weights model childhood, youth and late adulthood with person-specific timing. Growth changes the relative positions of the brow, nose and chin. Youth reduces soft tissue. Late adulthood moves the head forward, changes the angle of the nose, recedes the mouth and adds submental fullness. Hair loss varies with the identity. Female avatars retain their baseline recession and gradually lose a fraction of hair volume above −0.5. Sparser hair keeps its original volume. Age never enters a random stream key. The same signed residual therefore persists as anatomy develops. Override values replace adjusted fields before clamping.
 
 ## Profile construction
 
