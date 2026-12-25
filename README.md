@@ -1,6 +1,6 @@
 # Silhouette Lab
 
-A standalone Japanese profile editor and a portable, dependency-free SVG generator. Serve the repository root over HTTP so the browser can load ES modules.
+A standalone profile avatar editor and a portable, dependency-free SVG generator. Serve the repository root over HTTP so the browser can load ES modules.
 
 ```sh
 python3 -m http.server 8173 --bind 127.0.0.1
@@ -10,7 +10,7 @@ Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 usin
 
 ## Using the app
 
-- Select 人間 (human), ロボット (robot), 獣 (beast), 意思ある道具 (blade) or 精霊 (spirit) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show five species for each seed or three coat volumes for the same animal. Blade comparisons show four weapons for each seed or three states of damage for the same weapon. Spirit comparisons show four kinds for each seed or three stages of fading for the same spirit.
+- Select Human, Robot, Beast, Spirit or Weapon (`blade` in recipes) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show five species for each seed or three coat volumes for the same animal. Spirit comparisons show four kinds for each seed or three stages of fading for the same spirit. Weapon comparisons show four weapons for each seed or three states of damage for the same weapon.
 - Enter a master seed and submit to derive 96 portrait seeds. Submitting the unchanged seed picks a new master. The dice button also randomizes it. The small circular arrow rerolls one identity, including its variants in comparison rows.
 - Open a card to edit it. The editor works on a separate copy of the selection. For humans, use the age and gender controls to compare a specific identity. The comparison tabs use the first nine seed slots. Horizontal scrolling preserves the comparison order on narrow displays.
 - Changes are local to the page. Save JSON or copy a share URL before selecting another portrait. The URL fragment stores generation and rendering settings. Recipients need access to the same application version at the URL's origin.
@@ -142,38 +142,6 @@ Combine feline forms to suggest a species. Round ears with a cheek ruff resemble
 
 Use `showCrest` and `showMane` to hide the optional parts. Results have the same fields as robots.
 
-### Blades
-
-Select `blade` to use the [blade generator](engine/blade.js) for sentient weapons. The types are `sword` (default), `saber`, `axe` and `scythe`. The whole weapon floats in the center of the frame.
-
-```js
-const recipe = { kind: 'blade', type: 'axe', seed: '0034' }
-const idle = generateAvatar(recipe)
-const guarding = generateAvatar({ ...recipe, overrides: { tilt: -1 } })
-```
-
-A `tilt` of −1 raises the weapon upright, which gives the same individual a guarding pose. Overrides set absolute values from −1 to 1.
-
-| Revision | Parameters |
-| --- | --- |
-| `edge` | length, width, curve, point |
-| `wear` | damage, depth |
-| `guard` | guardForm, span, sweep |
-| `grip` | gripLength, thickness, pommelForm, pommel |
-| `wrap` | wrapForm, trail, wave |
-| `pose` | tilt |
-
-Four parameters select one of three forms, using the same thresholds as beasts.
-
-| Parameter | Forms |
-| --- | --- |
-| `damage` | intact, chipped, broken with floating shards |
-| `guardForm` | bar, wings, ring (sword and saber). Hammer, spike, twin blade (axe). Finial, vane, ring (scythe) |
-| `pommelForm` | orb, ring, spike |
-| `wrapForm` | none, cloth, chain |
-
-Use `showHilt` and `showWrap` to hide optional parts. Shards always remain visible. Results have the same fields as beasts plus `inactive`, which lists the parameters without effect in the selected forms.
-
 ### Spirits
 
 Select `spirit` to use the [spirit generator](engine/spirit.js) for formless beings. The types are `wisp` (default), `gale`, `halo` and `frost`.
@@ -205,7 +173,39 @@ A `fade` of 1 thins the strands and adds lights, which gives the same individual
 
 For frost, `wave` opens the branches of a snowflake and makes other ice uneven. `spread` lengthens the branches or widens the fan.
 
-Use `showFlow` and `showMotes` to hide optional parts. Results have the same fields as blades.
+Use `showFlow` and `showMotes` to hide optional parts. Results have the same fields as beasts plus `inactive`, which lists the parameters without effect in the selected forms.
+
+### Blades
+
+Select `blade` to use the [blade generator](engine/blade.js) for sentient weapons. The types are `sword` (default), `saber`, `axe` and `scythe`. The whole weapon floats in the center of the frame.
+
+```js
+const recipe = { kind: 'blade', type: 'axe', seed: '0034' }
+const idle = generateAvatar(recipe)
+const guarding = generateAvatar({ ...recipe, overrides: { tilt: -1 } })
+```
+
+A `tilt` of −1 raises the weapon upright, which gives the same individual a guarding pose. Overrides set absolute values from −1 to 1.
+
+| Revision | Parameters |
+| --- | --- |
+| `edge` | length, width, curve, point |
+| `wear` | damage, depth |
+| `guard` | guardForm, span, sweep |
+| `grip` | gripLength, thickness, pommelForm, pommel |
+| `wrap` | wrapForm, trail, wave |
+| `pose` | tilt |
+
+Four parameters select one of three forms, using the same thresholds as beasts.
+
+| Parameter | Forms |
+| --- | --- |
+| `damage` | intact, chipped, broken with floating shards |
+| `guardForm` | bar, wings, ring (sword and saber). Hammer, spike, twin blade (axe). Finial, vane, ring (scythe) |
+| `pommelForm` | orb, ring, spike |
+| `wrapForm` | none, cloth, chain |
+
+Use `showHilt` and `showWrap` to hide optional parts. Shards always remain visible. Results have the same fields as spirits.
 
 ## Inspection
 

@@ -6,113 +6,113 @@ import {spiritGroups} from './engine/spirit.js'
 // Categories selected by type rather than gender and age.
 export const categories={
   robot:{
-    subject:'機体',typeLabel:'用途',defaultType:'worker',
-    types:{worker:'作業型',combat:'戦闘型',scout:'偵察型'},
-    tabs:[['robot','用途比較'],['armor','装甲比較']],
-    levels:['軽装','標準','重装'],levelKeys:['plating','shoulders'],
+    subject:'Robot',typeLabel:'Role',defaultType:'worker',
+    types:{worker:'Worker',combat:'Combat',scout:'Scout'},
+    tabs:[['robot','Compare roles'],['armor','Compare armor']],
+    levels:['Light','Standard','Heavy'],levelKeys:['plating','shoulders'],
     normalize:robotType,
     groupsFor:groupsForRobot,
-    rolls:{頭部:'head',バイザー:'visor',センサー:'sensors',装甲:'armor'},
+    rolls:{Head:'head',Visor:'visor',Sensors:'sensors',Armor:'armor'},
     fields:{
-      '頭部':{width:'頭部の幅',height:'頭部の高さ',slope:'額の傾斜',rounding:'角の丸み',jaw:'顎の突出量'},
-      'バイザー':{reach:'突出量',thickness:'厚さ',tilt:'先端の下がり'},
-      'センサー':{antenna:'アンテナの長さ',angle:'後方への張り出し',spacing:'フィンの間隔',pack:'後部ユニットの幅'},
-      '装甲':{neckLength:'首の長さ',neck:'首の太さ',shoulders:'肩幅',plating:'肩装甲の高さ'}
+      Head:{width:'Head width',height:'Head height',slope:'Forehead slope',rounding:'Corner rounding',jaw:'Jaw projection'},
+      Visor:{reach:'Projection',thickness:'Thickness',tilt:'Tip droop'},
+      Sensors:{antenna:'Antenna length',angle:'Backward sweep',spacing:'Fin spacing',pack:'Rear unit width'},
+      Armor:{neckLength:'Neck length',neck:'Neck width',shoulders:'Shoulder width',plating:'Shoulder armor height'}
     },
-    typeLabels:{worker:{rounding:'頭部の丸み',antenna:'持ち手の高さ',angle:'持ち手の位置',spacing:'持ち手の幅'}},
-    typeTitles:{worker:{センサー:'センサー・持ち手',装甲:'首・装甲'}}
+    typeLabels:{worker:{rounding:'Head roundness',antenna:'Handle height',angle:'Handle position',spacing:'Handle width'}},
+    typeTitles:{worker:{Sensors:'Sensors & handle',Armor:'Neck & armor'}}
   },
   beast:{
-    subject:'個体',typeLabel:'種族',defaultType:'wolf',
-    types:{wolf:'狼',raptor:'猛禽',dragon:'竜',feline:'猫科',worm:'ワーム',whale:'クジラ'},
-    tabs:[['beast','種族比較'],['mane','毛並み比較']],
-    levels:['控えめ','標準','豊か'],levelKeys:['volume'],
+    subject:'Beast',typeLabel:'Species',defaultType:'wolf',
+    types:{wolf:'Wolf',raptor:'Raptor',dragon:'Dragon',feline:'Feline',worm:'Worm',whale:'Whale'},
+    tabs:[['beast','Compare species'],['mane','Compare coats']],
+    levels:['Sparse','Standard','Full'],levelKeys:['volume'],
     normalize:type=>type??'wolf',
     groupsFor:groupsForBeast,
-    rolls:{頭部:'head',口元:'muzzle','耳・角':'crest',毛並み:'mane',体格:'frame'},
+    rolls:{Head:'head',Muzzle:'muzzle','Ears & horns':'crest',Coat:'mane',Build:'frame'},
     fields:{
-      '頭部':{size:'頭部の大きさ',brow:'眉の隆起',jaw:'顎の厚さ',pitch:'頭の上げ下げ'},
-      '口元':{length:'口吻の長さ',depth:'口吻の厚さ',hook:'鼻先の下がり',mouth:'口の開き'},
-      '耳・角':{crestForm:'耳の型',crestLength:'耳の長さ',angle:'後方への傾き',curve:'反り'},
-      '毛並み':{coat:'毛並みの型',volume:'毛量',spike:'毛束の鋭さ',flow:'毛の寝かせ方'},
-      '体格':{neck:'首の太さ',chest:'胸の張り',posture:'頭部の後傾',poseForm:'姿勢の型',girth:'全体の太さ',extent:'全体の長さ',rings:'節の数',pleats:'喉の畝の数',fluke:'尾びれの幅・尾の長さ',tail:'尾の高さ',headForm:'頭の型',pleatForm:'喉の畝の型',flukeForm:'尾びれの型',finForm:'背の型'}
+      Head:{size:'Head size',brow:'Brow ridge',jaw:'Jaw thickness',pitch:'Head pitch'},
+      Muzzle:{length:'Muzzle length',depth:'Muzzle depth',hook:'Nose droop',mouth:'Mouth opening'},
+      'Ears & horns':{crestForm:'Ear form',crestLength:'Ear length',angle:'Backward tilt',curve:'Curvature'},
+      Coat:{coat:'Coat form',volume:'Fur volume',spike:'Tuft sharpness',flow:'Fur sweep'},
+      Build:{neck:'Neck width',chest:'Chest fullness',posture:'Head setback',poseForm:'Pose',girth:'Overall girth',extent:'Overall length',rings:'Segment count',pleats:'Throat groove count',fluke:'Fluke width / tail length',tail:'Tail height',headForm:'Head form',pleatForm:'Throat groove form',flukeForm:'Fluke form',finForm:'Back form'}
     },
     typeLabels:{
-      raptor:{crestForm:'冠羽の型',coat:'羽毛の型',mouth:'嘴の開き',length:'嘴の長さ',depth:'嘴の厚さ',hook:'嘴の曲がり',crestLength:'冠羽の長さ',volume:'羽毛の量',spike:'羽先の鋭さ',flow:'羽の寝かせ方'},
-      dragon:{crestForm:'角の型',coat:'背の型',hook:'上顎の牙の長さ',crestLength:'角の長さ',volume:'背棘の大きさ',spike:'背棘の鋭さ',flow:'背棘の寝かせ方'},
-      feline:{hook:'牙の長さ'},
-      worm:{brow:'上唇の突き出し',jaw:'口の広がり',length:'頭部の突き出し',depth:'唇の厚さ',hook:'歯の長さ',crestForm:'口器の型',crestLength:'口器の長さ',angle:'口器の開き',coat:'体表の型',volume:'突起の大きさ',spike:'突起の鋭さ',flow:'突起の寝かせ方',neck:'首元の太さ',chest:'根元の太さ',posture:'胴の後傾'},
-      whale:{brow:'頭頂の盛り上がり',jaw:'喉袋の膨らみ',length:'口先の長さ',depth:'上顎の厚さ',crestForm:'潮吹きの型',crestLength:'潮吹きの高さ',angle:'潮吹きの傾き',curve:'潮の広がり',coat:'口内の型',volume:'ヒゲ・歯の長さ',spike:'ヒゲ・歯の鋭さ',flow:'ヒゲ・歯の傾き',neck:'尾の付け根の太さ',chest:'腹の膨らみ',posture:'背の盛り上がり'}
+      raptor:{crestForm:'Crest form',coat:'Plumage form',mouth:'Beak opening',length:'Beak length',depth:'Beak depth',hook:'Beak hook',crestLength:'Crest length',volume:'Plumage volume',spike:'Feather sharpness',flow:'Feather sweep'},
+      dragon:{crestForm:'Horn form',coat:'Back form',hook:'Upper fang length',crestLength:'Horn length',volume:'Spine size',spike:'Spine sharpness',flow:'Spine sweep'},
+      feline:{hook:'Fang length'},
+      worm:{brow:'Upper lip projection',jaw:'Maw width',length:'Head reach',depth:'Lip thickness',hook:'Tooth length',crestForm:'Mouthpart form',crestLength:'Mouthpart length',angle:'Mouthpart spread',coat:'Skin form',volume:'Spike size',spike:'Spike sharpness',flow:'Spike sweep',neck:'Neck width',chest:'Base width',posture:'Trunk setback'},
+      whale:{brow:'Crown height',jaw:'Throat pouch fullness',length:'Snout length',depth:'Upper jaw depth',crestForm:'Spout form',crestLength:'Spout height',angle:'Spout tilt',curve:'Spout spread',coat:'Mouth form',volume:'Baleen / tooth length',spike:'Baleen / tooth sharpness',flow:'Baleen / tooth tilt',neck:'Tail base width',chest:'Belly fullness',posture:'Back arch'}
     },
     // Names of the shapes selected by the low, middle and high thirds of a control.
     forms:{
-      wolf:{crestForm:['立ち耳','伏せ耳','大耳'],coat:['短毛','標準','豊かな毛']},
-      raptor:{crestForm:['冠羽','角羽','長い飾り羽'],coat:['滑らか','標準','襟巻き']},
-      dragon:{crestForm:['後ろ角','巻き角','多角'],coat:['棘','背びれ','たてがみ']},
-      feline:{crestForm:['丸耳','尖り耳','伏せ耳'],coat:['短毛','頬毛','たてがみ']},
-      worm:{crestForm:['大顎','触手','花弁顎'],coat:['節板','棘','剛毛'],poseForm:['鎌首','うねり','突き上げ']},
-      whale:{crestForm:['なし','二股','噴水','扇'],coat:['なし','ヒゲ板','歯','牙'],headForm:['平たい頭','角張った頭','丸い頭'],pleatForm:['なし','長い畝','短い畝'],flukeForm:['二又','大きな二又','なし'],finForm:['なし','背びれ','こぶ'],poseForm:['尾上げ','尾を伸ばす','仰け反り']}
+      wolf:{crestForm:['Upright','Pinned','Large'],coat:['Short','Standard','Heavy']},
+      raptor:{crestForm:['Crest','Ear tufts','Long plumes'],coat:['Sleek','Standard','Collar']},
+      dragon:{crestForm:['Swept','Ram','Multiple'],coat:['Spines','Fin','Mane']},
+      feline:{crestForm:['Round','Pointed','Flattened'],coat:['Short','Cheek ruff','Mane']},
+      worm:{crestForm:['Mandibles','Feelers','Petal jaws'],coat:['Plates','Spines','Bristles'],poseForm:['Hooked','Winding','Upward']},
+      whale:{crestForm:['None','Twin jets','Fountain','Fan'],coat:['None','Baleen','Teeth','Tusks'],headForm:['Flat','Blunt','Round'],pleatForm:['None','Long','Short'],flukeForm:['Forked','Broad fork','None'],finForm:['None','Dorsal fin','Knuckles'],poseForm:['Raised tail','Trailing tail','Rearing']}
     },
     typeTitles:{
-      raptor:{口元:'嘴','耳・角':'冠羽',毛並み:'羽毛'},
-      dragon:{'耳・角':'角',毛並み:'背棘'},
-      feline:{口元:'口元・牙','耳・角':'耳'},
-      worm:{'耳・角':'口器',毛並み:'体表'},
-      whale:{'耳・角':'潮吹き',毛並み:'ヒゲ・歯'}
+      raptor:{Muzzle:'Beak','Ears & horns':'Crest',Coat:'Plumage'},
+      dragon:{'Ears & horns':'Horns',Coat:'Dorsal spines'},
+      feline:{Muzzle:'Muzzle & fangs','Ears & horns':'Ears'},
+      worm:{Muzzle:'Mouth','Ears & horns':'Mouthparts',Coat:'Skin'},
+      whale:{Muzzle:'Mouth','Ears & horns':'Spout',Coat:'Baleen & teeth'}
     }
   },
   blade:{
-    subject:'個体',typeLabel:'武器種',defaultType:'sword',
-    types:{sword:'直剣',saber:'曲刀',axe:'斧',scythe:'鎌'},
-    tabs:[['blade','武器種比較'],['wear','損傷比較']],
-    levels:['無傷','刃こぼれ','折損'],levelKeys:['damage'],
+    subject:'Weapon',typeLabel:'Weapon type',defaultType:'sword',
+    types:{sword:'Sword',saber:'Saber',axe:'Axe',scythe:'Scythe'},
+    tabs:[['blade','Compare weapons'],['wear','Compare damage']],
+    levels:['Intact','Chipped','Broken'],levelKeys:['damage'],
     normalize:type=>type??'sword',
     groupsFor:()=>bladeGroups,
-    rolls:{刃:'edge',損傷:'wear',鍔:'guard','柄・柄頭':'grip','布・鎖':'wrap',構え:'pose'},
+    rolls:{Blade:'edge',Damage:'wear',Guard:'guard','Grip & pommel':'grip','Cloth & chain':'wrap',Pose:'pose'},
     fields:{
-      '刃':{length:'刃の長さ',width:'刃の幅',curve:'刃の膨らみ',point:'切っ先の長さ'},
-      '損傷':{damage:'損傷の型',depth:'損傷の大きさ'},
-      '鍔':{guardForm:'鍔の型',span:'鍔の大きさ',sweep:'鍔の反り'},
-      '柄・柄頭':{gripLength:'柄の長さ',thickness:'柄の太さ',pommelForm:'柄頭の型',pommel:'柄頭の大きさ'},
-      '布・鎖':{wrapForm:'まとうもの',trail:'長さ',wave:'なびき'},
-      '構え':{tilt:'傾き(−1 で直立)'}
+      Blade:{length:'Blade length',width:'Blade width',curve:'Blade bulge',point:'Point length'},
+      Damage:{damage:'Damage form',depth:'Damage size'},
+      Guard:{guardForm:'Guard form',span:'Guard size',sweep:'Guard sweep'},
+      'Grip & pommel':{gripLength:'Grip length',thickness:'Grip thickness',pommelForm:'Pommel form',pommel:'Pommel size'},
+      'Cloth & chain':{wrapForm:'Wrap form',trail:'Length',wave:'Flutter'},
+      Pose:{tilt:'Tilt (−1 is upright)'}
     },
     typeLabels:{
-      saber:{curve:'刃の反り'},
-      axe:{length:'刃の張り出し',curve:'刃の反り',point:'下端の伸び',guardForm:'背の型',span:'背の大きさ',sweep:'背の反り'},
-      scythe:{curve:'刃の曲がり',point:'先端の厚み',guardForm:'柄頂の型',span:'柄頂の大きさ',sweep:'柄頂の反り'}
+      saber:{curve:'Blade curvature'},
+      axe:{length:'Blade reach',curve:'Blade curvature',point:'Lower tip length',guardForm:'Back form',span:'Back size',sweep:'Back sweep'},
+      scythe:{curve:'Blade curvature',point:'Tip thickness',guardForm:'Shaft top form',span:'Shaft top size',sweep:'Shaft top sweep'}
     },
     forms:Object.fromEntries(Object.entries({
-      sword:['棒鍔','翼鍔','輪鍔'],saber:['棒鍔','翼鍔','輪鍔'],
-      axe:['槌','棘','両刃'],scythe:['突起','羽根','輪']
+      sword:['Bar','Wings','Ring'],saber:['Bar','Wings','Ring'],
+      axe:['Hammer','Spike','Twin blade'],scythe:['Finial','Vane','Ring']
     }).map(([type,guardForm])=>[type,{guardForm,
-      damage:['無傷','刃こぼれ','折損'],pommelForm:['球','輪','石突'],wrapForm:['なし','布','鎖']}])),
-    typeTitles:{axe:{鍔:'背'},scythe:{鍔:'柄頂'}}
+      damage:['Intact','Chipped','Broken'],pommelForm:['Orb','Ring','Spike'],wrapForm:['None','Cloth','Chain']}])),
+    typeTitles:{axe:{Guard:'Back'},scythe:{Guard:'Shaft top'}}
   },
   spirit:{
-    subject:'個体',typeLabel:'種類',defaultType:'wisp',
-    types:{wisp:'燐光',gale:'突風',halo:'光輪',frost:'氷雪'},
-    tabs:[['spirit','種類比較'],['fade','濃さ比較']],
-    levels:['濃い','標準','薄い'],levelKeys:['fade'],
+    subject:'Spirit',typeLabel:'Type',defaultType:'wisp',
+    types:{wisp:'Wisp',gale:'Gale',halo:'Halo',frost:'Frost'},
+    tabs:[['spirit','Compare types'],['fade','Compare fading']],
+    levels:['Dense','Standard','Faint'],levelKeys:['fade'],
     normalize:type=>type??'wisp',
     groupsFor:()=>spiritGroups,
-    rolls:{核:'core',流れ:'flow',漂い:'drift',光の粒:'motes',濃さ:'fade'},
+    rolls:{Core:'core',Flow:'flow',Drift:'drift',Motes:'motes',Fading:'fade'},
     fields:{
-      '核':{size:'核の大きさ',aspect:'核の平たさ',eyes:'目の型',gaze:'目の縦の開き'},
-      '流れ':{flowForm:'流れの型',strands:'本数',length:'長さ',wave:'揺らぎ'},
-      '漂い':{lean:'傾き',spread:'広がり'},
-      '光の粒':{moteForm:'粒の型',amount:'粒の数',scatter:'散らばり'},
-      '濃さ':{fade:'薄まり'}
+      Core:{size:'Core size',aspect:'Core flatness',eyes:'Eye form',gaze:'Eye opening'},
+      Flow:{flowForm:'Flow form',strands:'Strand count',length:'Length',wave:'Waviness'},
+      Drift:{lean:'Lean',spread:'Spread'},
+      Motes:{moteForm:'Mote form',amount:'Mote count',scatter:'Scatter'},
+      Fading:{fade:'Fade'}
     },
     typeLabels:{
-      gale:{size:'帯の太さ',aspect:'帯の形',length:'風の大きさ'},
-      halo:{length:'輪・光条の大きさ',spread:'隙間'},
-      frost:{flowForm:'氷の型',strands:'枝・氷の本数',length:'枝・氷の長さ',wave:'枝の開き・不揃い',spread:'枝の長さ・広がり'}
+      gale:{size:'Band thickness',aspect:'Band shape',length:'Wind size'},
+      halo:{length:'Ring / ray size',spread:'Gap'},
+      frost:{flowForm:'Ice form',strands:'Branch / ice count',length:'Branch / ice length',wave:'Branch angle / unevenness',spread:'Branch length / spread'}
     },
     forms:Object.fromEntries(Object.entries({
-      wisp:['立ちのぼる','取り巻く','尾を引く'],gale:['渦','つむじ','疾風'],
-      halo:['一重の輪','二重の輪','光条'],frost:['雪の結晶','氷晶','つらら']
-    }).map(([type,flowForm])=>[type,{flowForm,eyes:['なし','一つ目','二つ目'],moteForm:['丸','星','雫']}])),
-    typeTitles:{gale:{核:'帯'},frost:{流れ:'氷'}}
+      wisp:['Rising','Surrounding','Trailing'],gale:['Spiral','Whirlwind','Streams'],
+      halo:['Single ring','Double ring','Rays'],frost:['Snowflake','Crystals','Icicles']
+    }).map(([type,flowForm])=>[type,{flowForm,eyes:['None','Single','Paired'],moteForm:['Orbs','Stars','Droplets']}])),
+    typeTitles:{gale:{Core:'Band'},frost:{Flow:'Ice'}}
   }
 }

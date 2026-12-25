@@ -75,17 +75,17 @@ function group(title,cols){
 function card(grid,i,recipe,caption){
   const {gender,age,type}=recipe
   const config={seed:seed(i),revisions:{},overrides:{},...recipe}
-  const title=type?[categories[kind].types[type],page===2?caption:null,config.seed].filter(Boolean).join(' · '):[genders[gender],labels[age]??age+'歳',config.seed].join(' · ')
+  const title=type?[categories[kind].types[type],page===2?caption:null,config.seed].filter(Boolean).join(' · '):[genders[gender],labels[age]??'Age '+age,config.seed].join(' · ')
   const el=document.createElement('article')
-  el.innerHTML=`<button class="portrait" title="${title}" aria-label="${title}">${renderAvatar(generateAvatar(config),view)}</button><footer><span>${caption??config.seed}</span><button class="reroll" title="個別に再生成">${icon('refresh')}</button></footer>`
+  el.innerHTML=`<button class="portrait" title="${title}" aria-label="${title}">${renderAvatar(generateAvatar(config),view)}</button><footer><span>${caption??config.seed}</span><button class="reroll" title="Reroll this one">${icon('refresh')}</button></footer>`
   el.querySelector('.portrait').onclick=()=>{selections[kind]=config;switchPage(3)}
   el.querySelector('.reroll').onclick=()=>{seeds.set(i,num(random()));draw()}
   grid.append(el)
 }
 function compare(){
-  extra.innerHTML=page===1?'<div class="row"><label>連続年齢 <input type="range" min="4" max="95" value="'+live+'"></label><output>'+live+'歳</output></div>':'<div class="row"><label>年齢 <select>'+options(labels,compareAge)+'</select></label></div>'
+  extra.innerHTML=page===1?'<div class="row"><label>Continuous age <input type="range" min="4" max="95" value="'+live+'"></label><output>'+live+'</output></div>':'<div class="row"><label>Age <select>'+options(labels,compareAge)+'</select></label></div>'
   extra.querySelector('input,select').oninput=e=>{
-    if(page===1){live=+e.target.value;$('#extra output').textContent=live+'歳'}
+    if(page===1){live=+e.target.value;$('#extra output').textContent=live}
     else compareAge=e.target.value
     rows()
   }
@@ -98,7 +98,7 @@ function rows(){
     const grid=group(seed(i)+' <span>/</span> '+(page===1?genders[g]:labels[compareAge]),page===1?5:3)
     if(page===1){
       for(const age in ages)card(grid,i,{gender:g,age},labels[age])
-      card(grid,i,{gender:g,age:live},live+'歳')
+      card(grid,i,{gender:g,age:live},'Age '+live)
     }else for(const gender in genders)card(grid,i,{gender,age:compareAge},genders[gender])
   }
 }
@@ -154,14 +154,14 @@ function draw(){
 function switchPage(i){
   page=i
   const category=categories[kind]
-  const captions=category?.tabs??[['age','加齢比較'],['gender','性別比較']]
+  const captions=category?.tabs??[['age','Compare ages'],['gender','Compare genders']]
   $('#kind').value=kind
   document.querySelectorAll('[data-layers]').forEach(el=>el.hidden=el.dataset.layers!==kind)
   captions.forEach(([name,label],j)=>tabs[j+1].innerHTML=icon(name)+label)
   tabs.forEach((b,j)=>b.classList.toggle('active',i===j))
   $('h1').textContent=tabs[i].textContent
   $('#batch').hidden=$('#count').hidden=$('#sizes').hidden=i===3
-  $('#count').textContent=(i?9:96)+(category?'体':'人')
+  $('#count').textContent=(i?9:96)+' avatars'
   draw()
   window.scrollTo(0,0)
 }
@@ -177,7 +177,7 @@ function restore(){
       loadRecipe(selected)
       return
     }
-  }catch{alert('共有データを読み込めませんでした')}
+  }catch{alert('Could not load the shared data')}
   switchPage(0)
 }
 window.onhashchange=restore

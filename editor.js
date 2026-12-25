@@ -6,13 +6,13 @@ import {categories} from './categories.js'
 import {formOf} from './engine/common/random.js'
 
 const humanFields={
- '頭部・骨格':{aspect:'頭蓋の縦横比',length:'面長度',strength:'骨格の強さ',flesh:'肉付き',round:'顔の丸み',slope:'額の傾斜',brow:'眉弓の突出量',depth:'目元の深さ'},
- '鼻・口元':{noseLength:'鼻の長さ',reach:'鼻の突出量',bridge:'鼻背の曲率',tip:'鼻先の角度',lips:'唇の厚さ',muzzle:'口元の突出量'},
- '顎・首':{chinLength:'顎の長さ',chin:'顎の突出量',square:'顎の角張り',sag:'顎下のたるみ',neck:'首の太さ',posture:'姿勢'},
- '髪':{volume:'毛量',hairLength:'髪の長さ',curl:'巻き具合',evenness:'毛先の揃い方',fringe:'前髪の長さ',flow:'毛流れ',lift:'頭頂の高さ',tie:'結髪',tieY:'結髪位置',gather:'束ねる毛量',tension:'結束の強さ'},
- '髭・衣服':{density:'髭の密度',beardLength:'髭の長さ',collar:'襟の高さ',hood:'フードの大きさ',drape:'フードの垂れ方'}
+ 'Head & bones':{aspect:'Skull aspect ratio',length:'Face length',strength:'Bone strength',flesh:'Fleshiness',round:'Face roundness',slope:'Forehead slope',brow:'Brow projection',depth:'Eye depth'},
+ 'Nose & mouth':{noseLength:'Nose length',reach:'Nose projection',bridge:'Bridge curvature',tip:'Nose tip angle',lips:'Lip thickness',muzzle:'Mouth projection'},
+ 'Chin & neck':{chinLength:'Chin length',chin:'Chin projection',square:'Jaw squareness',sag:'Under-chin sag',neck:'Neck width',posture:'Posture'},
+ 'Hair':{volume:'Volume',hairLength:'Hair length',curl:'Curl',evenness:'End evenness',fringe:'Fringe length',flow:'Sweep',lift:'Crown height',tie:'Tied hair',tieY:'Tie position',gather:'Gathered amount',tension:'Tie tension'},
+ 'Facial hair & clothing':{density:'Beard density',beardLength:'Beard length',collar:'Collar height',hood:'Hood size',drape:'Hood drape'}
 }
-const flags={skull:'頭蓋楕円',lines:'基準線',points:'特徴点',names:'名称',controls:'制御点',handles:'ハンドル',outline:'輪郭線',guide:'髪の基準線',layers:'レイヤー色',box:'境界枠'}
+const flags={skull:'Skull ellipse',lines:'Reference lines',points:'Landmarks',names:'Names',controls:'Control points',handles:'Handles',outline:'Outline',guide:'Hair guides',layers:'Layer colors',box:'Bounding box'}
 let config,original,avatar,timeout
 const debug={}
 function notify(message){
@@ -31,8 +31,8 @@ function save(text,ext,type){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 async function copy(text){
-  try{await navigator.clipboard.writeText(text);notify('コピーしました')}
-  catch{prompt('コピーしてください',text)}
+  try{await navigator.clipboard.writeText(text);notify('Copied')}
+  catch{prompt('Copy this text',text)}
 }
 const validValue=(key,value)=>Number.isFinite(value)||(key==='tie' && typeof value==='boolean')
 function parse({seed,kind='human',type,gender,age,revisions={},overrides={},view:v={}}){
@@ -54,8 +54,8 @@ function preview(sync=false){
   $('#large').innerHTML=renderAvatar(avatar,{...view,debug})
   const available=!categories[avatar.kind] && canTie(avatar.p)
   const tied=available && avatar.p.tie
-  if($('#tieHint'))$('#tieHint').textContent=!available?'毛量と髪の長さを増やすと結べます。':
-    tied?'結髪位置は左ほど高く、右ほど低くなります。':''
+  if($('#tieHint'))$('#tieHint').textContent=!available?'Increase volume and hair length to tie the hair.':
+    tied?'Move the tie position left to raise it or right to lower it.':''
   for(const input of document.querySelectorAll('[data-param]')){
     const key=input.dataset.param
     if(key==='tie'){
@@ -81,11 +81,11 @@ function preview(sync=false){
     }
     const absent=config.type==='worker' && ((key==='antenna' && !avatar.L.handle) || (key==='neckLength' && value===-1))
     const names=categories[config.kind]?.forms?.[config.type]?.[key]
-    input.nextElementSibling.textContent=absent?'なし':
+    input.nextElementSibling.textContent=absent?'None':
       names?.[formOf(value,names.length)]??value.toFixed(2)
   }
   $('#params').textContent=JSON.stringify({base:avatar.base,sex:avatar.sex,aged:avatar.aged,final:avatar.p,landmarks:avatar.L},null,2)
-  $('#fix').textContent=avatar.corrections.map(([k,a,b])=>k+'  '+a+' → '+b).join('\n')||'補正なし'
+  $('#fix').textContent=avatar.corrections.map(([k,a,b])=>k+'  '+a+' → '+b).join('\n')||'No corrections'
 }
 function sync(){
   $('#person').value=config.seed
@@ -99,14 +99,14 @@ function sync(){
   else{
     $('#gender').value=config.gender
     $('#age').value=ages[config.age]??config.age
-    $('#years').textContent=$('#age').value+'歳'
+    $('#years').textContent=$('#age').value
   }
   preview(true)
 }
 function control([key,label]){
   if(key==='tie')return `<label>${label}<input type="checkbox" data-param="tie" aria-describedby="tieHint"></label><small id="tieHint"></small>`
-  const hint=key==='antenna'?'<small id="handleHint">高さが 0 以下で持ち手がなくなります。頭部の丸みは −1 で箱形、1 で丸形になります。</small>':
-    key==='evenness'?'<small id="cutHint">結髪をオフにすると、長さは 0 で顎、1 で肩まで。巻き具合を −1 にするとストレートになり、毛先は 1 で水平に揃います。</small>':''
+  const hint=key==='antenna'?'<small id="handleHint">A height of 0 or less removes the handle. Head roundness ranges from a box at −1 to a dome at 1.</small>':
+    key==='evenness'?'<small id="cutHint">With tied hair off, a length of 0 reaches the chin and 1 the shoulders. A curl of −1 is straight, and an end evenness of 1 gives a level cut.</small>':''
   return `<label>${label}<input type="range" min="-1" max="1" step=".01" data-param="${key}" data-label="${label}"><output></output></label>${hint}`
 }
 function open(c,loadRecipe){
@@ -116,17 +116,17 @@ function open(c,loadRecipe){
   original=structuredClone(c)
   const settings=category?
     `<label>${category.typeLabel}<select id="type">${options(category.types,c.type)}</select></label>`:
-    `<select aria-label="性別" id="gender">${options(genders,c.gender)}</select>
-    <label>年齢<input id="age" type="range" min="4" max="95"></label><output id="years"></output>`
-  $('#extra').innerHTML=`<div class="row"><label>${category?.subject??'人物'}シード<input class="field" id="person" size="14"></label>
-    ${settings}<button id="reset">リセット</button></div>`
+    `<select aria-label="Gender" id="gender">${options(genders,c.gender)}</select>
+    <label>Age<input id="age" type="range" min="4" max="95"></label><output id="years"></output>`
+  $('#extra').innerHTML=`<div class="row"><label>${category?.subject??'Person'} seed<input class="field" id="person" size="14"></label>
+    ${settings}<button id="reset">Reset</button></div>`
   $('#content').innerHTML=`<div class="editor"><div class="preview"><div id="large"></div>
-    <div class="row actions" id="roll">再生成</div><div class="row actions" id="exports"></div>
+    <div class="row actions" id="roll">Reroll</div><div class="row actions" id="exports"></div>
     <input hidden type="file" id="file" accept=".json"></div>
-    <div class="sliders"><details open><summary>デバッグ表示</summary><div class="row actions" id="flags"></div></details>
+    <div class="sliders"><details open><summary>Debug overlays</summary><div class="row actions" id="flags"></div></details>
     ${Object.entries(fields).map(([title,group],i)=>`<details ${i===0?'open':''}><summary data-title="${title}">${title}</summary>${Object.entries(group).map(control).join('')}</details>`).join('')}
-    <details><summary>形態パラメータ・特徴点</summary><pre id="params"></pre></details>
-    <details><summary>制約による補正</summary><pre id="fix"></pre></details></div></div>`
+    <details><summary>Shape parameters &amp; landmarks</summary><pre id="params"></pre></details>
+    <details><summary>Constraint corrections</summary><pre id="fix"></pre></details></div></div>`
   for(const [key,label] of Object.entries(flags)){
     if(category && ['skull','lines','guide'].includes(key))continue
     const el=document.createElement('label')
@@ -143,9 +143,9 @@ function open(c,loadRecipe){
     return b
   }
   const rolls=category?Object.fromEntries(Object.entries(category.rolls).map(([label,key])=>[label,[key]])):
-    {顔:['face','nose','mouth','jaw'],髪:['hair'],髭:['facialHair'],衣服:['clothing']}
+    {Face:['face','nose','mouth','jaw'],Hair:['hair'],'Facial hair':['facialHair'],Clothing:['clothing']}
   const groups=Object.values(humanFields)
-  const clear={顔:['brow','depth',...Object.keys(groups[1]),'chinLength','chin','square','sag'],髪:Object.keys(groups[3]),髭:['density','beardLength'],衣服:['collar','hood','drape']}
+  const clear={Face:['brow','depth',...Object.keys(groups[1]),'chinLength','chin','square','sag'],Hair:Object.keys(groups[3]),'Facial hair':['density','beardLength'],Clothing:['collar','hood','drape']}
   for(const [label,keys] of Object.entries(rolls)){
     const rollButton=button('#roll',label,()=>{
       for(const key of keys)config.revisions[key]=(config.revisions[key]??0)+1
@@ -155,11 +155,11 @@ function open(c,loadRecipe){
     })
     if(category)rollButton.innerHTML=`<span data-title="${label}">${label}</span>`
   }
-  button('#exports','SVG 保存',()=>save(renderAvatar(avatar,view),'svg','image/svg+xml')).className='primary'
-  button('#exports','SVG コピー',()=>copy(renderAvatar(avatar,view)))
-  button('#exports','JSON 保存',()=>save(JSON.stringify({...pack(),parameters:avatar.p},null,2),'json','application/json'))
-  button('#exports','JSON 読込',()=>$('#file').click())
-  button('#exports','共有URL',()=>copy(location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify(pack()))))
+  button('#exports','Save SVG',()=>save(renderAvatar(avatar,view),'svg','image/svg+xml')).className='primary'
+  button('#exports','Copy SVG',()=>copy(renderAvatar(avatar,view)))
+  button('#exports','Save JSON',()=>save(JSON.stringify({...pack(),parameters:avatar.p},null,2),'json','application/json'))
+  button('#exports','Load JSON',()=>$('#file').click())
+  button('#exports','Copy share URL',()=>copy(location.href.split('#')[0]+'#'+encodeURIComponent(JSON.stringify(pack()))))
   $('#file').onchange=async e=>{
     try{
       const data=JSON.parse(await e.target.files[0].text())
@@ -176,7 +176,7 @@ function open(c,loadRecipe){
       }
       setView(data.view)
       loadRecipe(next)
-    }catch{notify('JSONを読み込めませんでした')}
+    }catch{notify('Could not load the JSON file')}
     e.target.value=''
   }
   $('#reset').onclick=()=>{Object.assign(config,structuredClone(original));sync()}

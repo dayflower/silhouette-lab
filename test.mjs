@@ -64,7 +64,7 @@ for(const index of [0,1]){
   assert.ok(duplicate===0&&distances[500]>.005)
 }
 for(let i=0;i<48;i++){
-  const cfg={seed:'試験'+i,age:4+i*1.9,gender:genders[i%3],overrides:{reach:.3},revisions:{nose:3}}
+  const cfg={seed:'tést'+i,age:4+i*1.9,gender:genders[i%3],overrides:{reach:.3},revisions:{nose:3}}
   const a=gen(cfg)
   assert.equal(svg(a),svg(gen(JSON.parse(JSON.stringify(cfg)))))
   assert.equal(svg(a),svg(JSON.parse(JSON.stringify(a))))

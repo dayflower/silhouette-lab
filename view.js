@@ -1,5 +1,5 @@
 export const $=s=>document.querySelector(s)
-export const genders={male:'男性',neutral:'中性',female:'女性'}, labels={child:'幼い',young:'若者',adult:'壮年',elderly:'老人'}
+export const genders={male:'Male',neutral:'Neutral',female:'Female'}, labels={child:'Child',young:'Young',adult:'Adult',elderly:'Elderly'}
 export const view={direction:'left'}
 const toggles=['showVisor','showSensors','showArmor','showCrest','showMane','showHilt','showWrap','showFlow','showMotes','showHair','showFacialHair','showClothing']
 export function read(){
