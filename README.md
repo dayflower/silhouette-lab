@@ -217,3 +217,7 @@ All generators use [shared modules](engine/common/) for seeded sampling, cubic p
 - Pass a `debug` object to `renderAvatar` with any of these boolean flags enabled — `skull`, `lines`, `points`, `names`, `controls`, `handles`, `outline`, `guide`, `layers`, `box`.
 
 See [generation design](notes/GENERATION_DESIGN.md) and [implementation status](notes/IMPLEMENTATION_STATUS.md).
+
+## License
+
+[MIT](LICENSE)
