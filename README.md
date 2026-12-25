@@ -1,6 +1,10 @@
 # Silhouette Lab
 
-A standalone profile avatar editor and a portable, dependency-free SVG generator. Serve the repository root over HTTP so the browser can load ES modules.
+A standalone profile avatar editor and a portable, dependency-free SVG generator.
+
+[Try the live demo](https://dayflower.github.io/silhouette-lab/).
+
+Serve the repository root over HTTP so the browser can load ES modules.
 
 ```sh
 python3 -m http.server 8173 --bind 127.0.0.1
