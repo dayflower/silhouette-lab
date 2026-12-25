@@ -14,13 +14,18 @@
 </nav>
 </div></header>
 <main class="wrap">
-<div class="row heading"><h1></h1><span id="count"></span>
+<div class="row heading"><select id="kind" aria-label="カテゴリ"><option value="human">人間</option><option value="robot">ロボット</option></select><h1></h1><span id="count"></span>
 <form id="batch">
 <label for="master">マスターシード</label>
 <div class="field"><input id="master" value="482" required maxlength="80"><button type="button" id="dice" title="ランダムシード" data-icon="dice"></button></div>
-<button class="primary" data-icon="refresh">全員を再生成</button></form></div>
+<button class="primary" data-icon="refresh">一括再生成</button></form></div>
 <section id="tools" class="row">
-<div class="row switches">
+<div class="row switches" id="robotLayers" hidden>
+<label><input type="checkbox" checked id="showVisor">バイザー</label>
+<label><input type="checkbox" checked id="showSensors">センサー</label>
+<label><input type="checkbox" checked id="showArmor">装甲</label>
+</div>
+<div class="row switches" id="humanLayers">
 <label><input type="checkbox" checked id="showHair">髪</label>
 <label><input type="checkbox" checked id="showFacialHair">髭</label>
 <label><input type="checkbox" checked id="showClothing">衣服</label>

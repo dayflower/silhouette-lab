@@ -1,13 +1,13 @@
-import {coord,data} from './shape.js'
+import {coord,data} from './geometry.js'
 import {flatten} from './check.js'
 const line=(a,b)=>'<path d="M'+coord(a)+'L'+coord(b)+'"/>'
 const dot=([x,y],fill)=>`<circle cx="${x}" cy="${y}" fill="${fill}" r="1.1" stroke="white"/>`
 export function debugSvg(a,paths,d,right){
-  const {cx,cy,rx,ry}=a.skull
+  const {cx=128,cy,rx,ry}=a.skull??{}
   let html='<g fill="none" stroke-width=".4" stroke="#3696db">'
-  if(d.skull) html+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`
-  if(d.lines) html+=line([cx,0],[cx,256])+[cy,a.L.brow[1],a.L.subnasal[1],a.L.under[1]].map(y=>line([0,y],[256,y])).join('')
-  if(d.guide) html+='<polyline stroke="#41ce92" points="'+a.guide.map(coord).join(' ')+'"/>'
+  if(d.skull && a.skull) html+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`
+  if(d.lines && a.skull) html+=line([cx,0],[cx,256])+[cy,a.L.brow[1],a.L.subnasal[1],a.L.under[1]].map(y=>line([0,y],[256,y])).join('')
+  if(d.guide && a.guide) html+='<polyline stroke="#41ce92" points="'+a.guide.map(coord).join(' ')+'"/>'
   if(d.box){
     const points=paths.flatMap(p=>flatten(p,32))
     const x=points.map(p=>p[0]),y=points.map(p=>p[1])

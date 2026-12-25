@@ -1,5 +1,5 @@
-import {path} from './shape.js'
-import {clamp,stream} from './model.js'
+import {path} from './common/geometry.js'
+import {clamp,stream} from './common/random.js'
 const unit=x=>(x+1)/2
 const plus=([x,y],dx,dy)=>[x+dx,y+dy]
 

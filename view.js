@@ -1,7 +1,8 @@
 export const $=s=>document.querySelector(s)
 export const genders={male:'男性',neutral:'中性',female:'女性'}, labels={child:'幼い',young:'若者',adult:'壮年',elderly:'老人'}
 export const view={direction:'left'}
-const toggles=['showHair','showFacialHair','showClothing']
+export const types={worker:'作業型',combat:'戦闘型',scout:'偵察型'}
+const toggles=['showVisor','showSensors','showArmor','showHair','showFacialHair','showClothing']
 export function read(){
   for(const k of toggles) view[k]=$('#'+k).checked
   view.color=$('#color').value

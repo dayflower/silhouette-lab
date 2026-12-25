@@ -1,15 +1,4 @@
-export const clamp=(x,l=-1,h=1)=>Math.max(l,Math.min(h,x))
-export function stream(seed,name,revision=0){
-  let s=2166136261
-  for(const c of JSON.stringify([String(seed),name,revision]))
-    s=Math.imul(s^c.codePointAt(0),16777619)
-  return ()=>{
-    s=(s+0x6D2B79F5)|0
-    let t=Math.imul(s^(s>>>15),1|s)
-    t^=t+Math.imul(t^(t>>>7),61|t)
-    return ((t^(t>>>14))>>>0)/4294967296
-  }
-}
+import {clamp,sampleGroups} from './common/random.js'
 const groups={
   anatomy:'size aspect length strength angle flesh round relief projection slope development mandible neck shoulders posture',
   face:'brow depth',
@@ -23,14 +12,7 @@ const groups={
   aging:'tempo maturity loss',
   expression:'upperBias lowerBias frameBias'
 }
-export function identity(seed,revisions={}){
-  const p={}
-  for(const [key,fields] of Object.entries(groups)){
-    const r=stream(seed,key,revisions[key])
-    for(const k of fields.split(' ')) p[k]=(r()+r()-1)
-  }
-  return p
-}
+export const identity=(seed,revisions)=>sampleGroups(groups,seed,revisions)
 export const ages={child:7,young:21,adult:42,elderly:78}
 export function adjust(base,gender,age){
   const years=typeof age==='number'?clamp(age,4,95):ages[age]

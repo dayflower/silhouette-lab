@@ -1,5 +1,5 @@
-import {sample} from './shape.js'
-import {clamp} from './model.js'
+import {sample} from './geometry.js'
+import {clamp} from './random.js'
 
 export function flatten(path,n=8){
   const points=[path.start]
@@ -33,11 +33,7 @@ function inside([x,y],polygon){
   }
   return odd
 }
-export function validate({body,L},parts,log){
-  const order=['crown','frontal','brow','root','bridge','tip','subnasal','philtrum','upper','mouth','lower','groove','chin','under']
-  for(let i=1;i<order.length;i++)
-    if(L[order[i]][1]<=L[order[i-1]][1]) throw Error(order[i])
-  if(L.throat[0]>=L.back[0]||L.tip[0]>=L.upper[0]||L.nape[1]>=L.back[1])throw Error('Invalid anatomy')
+export function validate(body,parts,log){
   const paths=[]
   let outline
   for(const a of [body,...parts]){

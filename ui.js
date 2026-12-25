@@ -1,8 +1,11 @@
-import {$,view,genders,labels,options,read,setView} from './view.js'
+import {stream} from './engine/common/random.js'
+import {$,view,types,genders,labels,options,read,setView} from './view.js'
 import {generateAvatar,renderAvatar} from './engine/index.js'
-import {stream,ages} from './engine/model.js'
+import {ages} from './engine/model.js'
 import {editor} from './editor.js'
 const icons={
+ robot:'M5 7h14v13H5z M12 7V3 M10 3h4 M2 12v4 M22 12v4 M9 12v2 M15 12v2',
+ armor:'M12 2L3 6v5q0 7 9 11 9-4 9-11V6z M12 3v18',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  age:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
  gender:'M12 9a5 5 0 1 1-10 0a5 5 0 1 1 10 0 M7 14v7 M4 18h6 M12 8a5 5 0 1 1 1 7 M18 6l4-4m-5 0h5v5',
@@ -15,7 +18,9 @@ const icon=k=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="no
 document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
 $('#logo').innerHTML=renderAvatar(generateAvatar({seed:1,gender:'female'}),{showClothing:false})
 const tabs=[...document.querySelectorAll('nav button')]
-let page=0,master=$('#master').value,size=128,selected,compareAge='adult',live=42
+let kind='human'
+const selections={}
+let page=0,master=$('#master').value,size=128,compareAge='adult',live=42
 const seeds=new Map()
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]%1000000
 const num=n=>String(n).padStart(6,'0')
@@ -60,12 +65,13 @@ function group(title,cols){
   content.append(h,grid)
   return grid
 }
-function card(grid,i,gender,age,caption){
-  const config={seed:seed(i),age,gender,revisions:{},overrides:{}}
-  const title=[genders[gender],labels[age]??age+'歳',config.seed].join(' · ')
+function card(grid,i,recipe,caption){
+  const {gender,age,type}=recipe
+  const config={seed:seed(i),revisions:{},overrides:{},...recipe}
+  const title=type?[types[type],page===2?caption:null,config.seed].filter(Boolean).join(' · '):[genders[gender],labels[age]??age+'歳',config.seed].join(' · ')
   const el=document.createElement('article')
-  el.innerHTML=`<button class="portrait" title="${title}" aria-label="${title}">${renderAvatar(generateAvatar(config),view)}</button><footer><span>${caption??config.seed}</span><button class="reroll" title="この人物を再生成">${icon('refresh')}</button></footer>`
-  el.querySelector('.portrait').onclick=()=>{selected=config;switchPage(3)}
+  el.innerHTML=`<button class="portrait" title="${title}" aria-label="${title}">${renderAvatar(generateAvatar(config),view)}</button><footer><span>${caption??config.seed}</span><button class="reroll" title="個別に再生成">${icon('refresh')}</button></footer>`
+  el.querySelector('.portrait').onclick=()=>{selections[kind]=config;switchPage(3)}
   el.querySelector('.reroll').onclick=()=>{seeds.set(i,num(random()));draw()}
   grid.append(el)
 }
@@ -84,45 +90,83 @@ function rows(){
     const g=Object.keys(genders)[i%3]
     const grid=group(seed(i)+' <span>/</span> '+(page===1?genders[g]:labels[compareAge]),page===1?5:3)
     if(page===1){
-      for(const age in ages)card(grid,i,g,age,labels[age])
-      card(grid,i,g,live,live+'歳')
-    }else for(const gender in genders)card(grid,i,gender,compareAge,genders[gender])
+      for(const age in ages)card(grid,i,{gender:g,age},labels[age])
+      card(grid,i,{gender:g,age:live},live+'歳')
+    }else for(const gender in genders)card(grid,i,{gender,age:compareAge},genders[gender])
   }
+}
+function robots(){
+  const keys=Object.keys(types)
+  if(page===0){
+    let i=0
+    for(const type in types){
+      const grid=group(types[type])
+      for(let n=0;n<96/keys.length;n++)card(grid,i++,{kind,type})
+    }
+    return
+  }
+  for(let i=0;i<9;i++){
+    if(page===1){
+      const grid=group(seed(i),keys.length)
+      for(const type in types)card(grid,i,{kind,type},types[type])
+    }else{
+      const type=keys[i%keys.length]
+      const grid=group(seed(i)+' <span>/</span> '+types[type],3)
+      for(const [n,caption] of ['軽装','標準','重装'].entries()){
+        const level=n-1
+        card(grid,i,{kind,type,overrides:{plating:level,shoulders:level}},caption)
+      }
+    }
+  }
+}
+function loadRecipe(recipe){
+  kind=recipe.kind??'human'
+  selections[kind]=recipe
+  switchPage(3)
 }
 function draw(){
   content.replaceChildren()
   extra.replaceChildren()
   if(page===3){
-    selected??={seed:seed(0),gender:'neutral',age:'adult',overrides:{},revisions:{}}
-    editor.open(selected)
-  }else if(page) compare()
+    const defaults=kind==='robot'?{kind,type:'worker'}:{gender:'neutral',age:'adult'}
+    const selected=selections[kind]??={seed:seed(0),...defaults,overrides:{},revisions:{}}
+    editor.open(selected,loadRecipe)
+  }else if(kind==='robot')robots()
+  else if(page) compare()
   else{
     let i=0
     for(const gender in genders)for(const age in labels){
       const grid=group(genders[gender]+' <span>/</span> '+labels[age])
-      for(let n=0;n<8;n++)card(grid,i++,gender,age)
+      for(let n=0;n<8;n++)card(grid,i++,{gender,age})
     }
   }
   layout()
 }
 function switchPage(i){
   page=i
+  const robot=kind==='robot'
+  $('#kind').value=kind
+  $('#robotLayers').hidden=!robot
+  $('#humanLayers').hidden=robot
+  tabs[1].innerHTML=robot?icon('robot')+'用途比較':icon('age')+'加齢比較'
+  tabs[2].innerHTML=robot?icon('armor')+'装甲比較':icon('gender')+'性別比較'
   tabs.forEach((b,j)=>b.classList.toggle('active',i===j))
   $('h1').textContent=tabs[i].textContent
   $('#batch').hidden=$('#count').hidden=$('#sizes').hidden=i===3
-  $('#count').textContent=i?'9人':'96人'
+  $('#count').textContent=(i?9:96)+(robot?'体':'人')
   draw()
   window.scrollTo(0,0)
 }
+$('#kind').onchange=e=>{kind=e.target.value;switchPage(page)}
 tabs.forEach((b,i)=>b.onclick=()=>switchPage(i))
 read()
 function restore(){
   try{
     if(location.hash){
       const file=JSON.parse(decodeURIComponent(location.hash.slice(1)))
-      selected=editor.parse(file)
+      const selected=editor.parse(file)
       setView(file.view)
-      switchPage(3)
+      loadRecipe(selected)
       return
     }
   }catch{alert('共有データを読み込めませんでした')}
