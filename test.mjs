@@ -100,3 +100,27 @@ for(const age of Object.keys(ages)){
   const draped=drape=>data(garment(gen({...cfg,overrides:{hood:1,drape}})))
   assert.notEqual(draped(-1),draped(1))
 }
+
+// Boolean and legacy switches must agree. Inactive controls have no effect.
+const hairstyle=overrides=>gen({seed:'npc-482',overrides:{hairLength:1,volume:.3,tie:true,tieY:0,gather:.4,tension:0,...overrides}})
+const hairPaths=a=>a.paths.filter(p=>p.name==='hair')
+const hairData=a=>hairPaths(a).map(data).join('')
+assert.equal(hairData(hairstyle({tie:false})),hairData(hairstyle({tie:-.06})))
+assert.equal(hairData(hairstyle({tie:true})),hairData(hairstyle({tie:0})))
+for(const cfg of [{tie:false},{hairLength:-.5},{volume:-1}]){
+  assert.equal(hairData(hairstyle(cfg)),hairData(hairstyle({...cfg,tie:false,tieY:1,gather:1,tension:1})))
+}
+for(const key of ['tieY','gather','tension']){
+  const unique=new Set()
+  let previous
+  for(let i=-100;i<=100;i++){
+    const a=hairstyle({[key]:i/100})
+    unique.add(hairData(a))
+    assert.ok(!a.corrections.some(([k,,result])=>k==='hair' && result==='removed'))
+    const points=hairPaths(a).flatMap(p=>flatten(p,6))
+    const extent=[0,1].map(k=>Math.max(...points.map(point=>point[k])))
+    if(previous)assert.ok(extent.every((v,k)=>Math.abs(v-previous[k])<4),key+' jump at '+i)
+    previous=extent
+  }
+  assert.equal(unique.size,201,key)
+}

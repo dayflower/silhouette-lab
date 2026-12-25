@@ -18,12 +18,14 @@ Measured locally with Node.js 24.19.0 using `node test.mjs`. The counted batch c
 | --- | ---: |
 | Generated | 12,000 |
 | Passed | 12,000 |
-| At least one logged adjustment | 9,672 |
-| Path bounds or handle repairs, included above | 105 |
+| At least one logged adjustment | 9,671 |
+| Path bounds or handle repairs, included above | 111 |
 | Failed | 0 |
 | Failed seeds | None |
-| Generation including validation | 7,434 ms |
-| Mean per character | 0.620 ms |
+| Generation including validation | 8,920 ms |
+| Mean per character | 0.743 ms |
+
+For a long-haired npc-482, each of the three tying controls produced 201 distinct hair path sets. The sampled right and lower bounds moved by less than four viewBox units between adjacent steps. Tests also cover numeric legacy inputs and inactive controls. Distinct paths do not guarantee visible differences at small sizes.
 
 The hood regression checks all 201 slider positions for each of four ages on seed npc-482. Every step moves the garment by less than half a viewBox unit while preserving the body. Separate checks cover drape at full hood size. All passed. Recipes made before this change produce updated garment silhouettes.
 

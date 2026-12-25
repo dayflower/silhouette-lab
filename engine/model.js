@@ -17,7 +17,7 @@ const groups={
   mouth:'lips muzzle balance philtrum',
   jaw:'chinLength chin square sag pitch',
   body:'throat back',
-  hair:'volume hairLength thickness hairline recession exposure fringe flow lift fullness nape count width scatter wave curl groom tie tieY tension',
+  hair:'volume hairLength thickness hairline recession exposure fringe flow lift fullness nape count width scatter wave curl groom tie tieY tension gather',
   facialHair:'density beardLength comb twist trim link moustache goatee cheek side',
   clothing:'collar opening tilt padding spread hood drape',
   aging:'tempo maturity loss',
@@ -61,6 +61,12 @@ export function adjust(base,gender,age){
 export function constrain(values,overrides={}){
   const p={}, corrections=[]
   for(const [k,v] of Object.entries(values)){
+    if(k==='tie'){
+      const setting=overrides.tie??v
+      // Preserve the decision encoded by numeric recipes from older versions.
+      p.tie=typeof setting==='boolean'?setting:setting>-.06
+      continue
+    }
     const n=Object.hasOwn(overrides,k)? Number(overrides[k]):v
     p[k]=Number.isFinite(n)?clamp(n,['child','youth','old'].includes(k)?0:-1,1):clamp(v)
     if(n!==p[k]) corrections.push([k,n,p[k]])

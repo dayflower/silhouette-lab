@@ -1,12 +1,13 @@
 import {generateAvatar,renderAvatar} from './engine/index.js'
 import {ages} from './engine/model.js'
+import {canTie} from './engine/layers.js'
 import {$,options,genders,view,setView} from './view.js'
 
 const fields={
  '頭部・骨格':{aspect:'頭蓋の縦横比',length:'面長度',strength:'骨格の強さ',flesh:'肉付き',round:'顔の丸み',slope:'額の傾斜',brow:'眉弓の突出量',depth:'目元の深さ'},
  '鼻・口元':{noseLength:'鼻の長さ',reach:'鼻の突出量',bridge:'鼻背の曲率',tip:'鼻先の角度',lips:'唇の厚さ',muzzle:'口元の突出量'},
  '顎・首':{chinLength:'顎の長さ',chin:'顎の突出量',square:'顎の角張り',sag:'顎下のたるみ',neck:'首の太さ',posture:'姿勢'},
- '髪':{volume:'毛量',hairLength:'髪の長さ',curl:'巻き具合',fringe:'前髪の長さ',flow:'毛流れ',lift:'頭頂の高さ',tie:'結髪',tension:'結束の強さ'},
+ '髪':{volume:'毛量',hairLength:'髪の長さ',curl:'巻き具合',fringe:'前髪の長さ',flow:'毛流れ',lift:'頭頂の高さ',tie:'結髪',tieY:'結髪位置',gather:'束ねる毛量',tension:'結束の強さ'},
  '髭・衣服':{density:'髭の密度',beardLength:'髭の長さ',collar:'襟の高さ',hood:'フードの大きさ',drape:'フードの垂れ方'}
 }
 const flags={skull:'頭蓋楕円',lines:'基準線',points:'特徴点',names:'名称',controls:'制御点',handles:'ハンドル',outline:'輪郭線',guide:'髪の基準線',layers:'レイヤー色',box:'境界枠'}
@@ -31,11 +32,12 @@ async function copy(text){
   try{await navigator.clipboard.writeText(text);notify('コピーしました')}
   catch{prompt('コピーしてください',text)}
 }
+const validValue=(key,value)=>Number.isFinite(value)||(key==='tie' && typeof value==='boolean')
 function parse({seed,gender,age,revisions={},overrides={},view:v={}}){
   if(typeof seed!=='string'||!seed.length||!Object.hasOwn(genders,gender)||
     !(Object.hasOwn(ages,age)||Number.isFinite(age))||!v||!/^#[0-9a-f]{6}$/i.test(v.color??'#303238'))throw Error()
   for(const obj of [revisions,overrides]){
-    if(typeof obj!=='object'||Array.isArray(obj)||!Object.values(obj).every(Number.isFinite))throw Error()
+    if(!obj||typeof obj!=='object'||Array.isArray(obj)||!Object.entries(obj).every(([k,v])=>obj===overrides?validValue(k,v):Number.isFinite(v)))throw Error()
   }
   const result={seed,gender,age,revisions,overrides}
   generateAvatar(result)
@@ -44,8 +46,19 @@ function parse({seed,gender,age,revisions={},overrides={},view:v={}}){
 function preview(sync=false){
   avatar=generateAvatar(config)
   $('#large').innerHTML=renderAvatar(avatar,{...view,debug})
+  const available=canTie(avatar.p)
+  const tied=available && avatar.p.tie
+  $('#tieHint').textContent=!available?'毛量と髪の長さを増やすと結べます。':
+    tied?'結髪位置は左ほど高く、右ほど低くなります。':''
   for(const input of document.querySelectorAll('[data-param]')){
-    const value=avatar.p[input.dataset.param]
+    const key=input.dataset.param
+    if(key==='tie'){
+      input.disabled=!available
+      input.checked=tied
+      continue
+    }
+    if(['tieY','gather','tension'].includes(key))input.disabled=!tied
+    const value=avatar.p[key]
     if(sync)input.value=value
     input.nextElementSibling.textContent=value.toFixed(2)
   }
@@ -59,6 +72,10 @@ function sync(){
   $('#years').textContent=$('#age').value+'歳'
   preview(true)
 }
+function control([key,label]){
+  if(key==='tie')return `<label>${label}<input type="checkbox" data-param="tie" aria-describedby="tieHint"></label><small id="tieHint"></small>`
+  return `<label>${label}<input type="range" min="-1" max="1" step=".01" data-param="${key}"><output></output></label>`
+}
 function open(c){
   config=c
   original=structuredClone(c)
@@ -70,7 +87,7 @@ function open(c){
     <div class="row actions" id="roll">再生成</div><div class="row actions" id="exports"></div>
     <input hidden type="file" id="file" accept=".json"></div>
     <div class="sliders"><details open><summary>デバッグ表示</summary><div class="row actions" id="flags"></div></details>
-    ${Object.entries(fields).map(([title,group],i)=>`<details ${i===0?'open':''}><summary>${title}</summary>${Object.entries(group).map(([k,v])=>`<label>${v}<input type="range" min="-1" max="1" step=".01" data-param="${k}"><output></output></label>`).join('')}</details>`).join('')}
+    ${Object.entries(fields).map(([title,group],i)=>`<details ${i===0?'open':''}><summary>${title}</summary>${Object.entries(group).map(control).join('')}</details>`).join('')}
     <details><summary>形態パラメータ・特徴点</summary><pre id="params"></pre></details>
     <details><summary>制約による補正</summary><pre id="fix"></pre></details></div></div>`
   for(const [key,label] of Object.entries(flags)){
@@ -110,7 +127,7 @@ function open(c){
         for(const key of Object.keys(generated)){
           const value=data.parameters[key]
           if(value===undefined || value===generated[key]) continue
-          if(!Number.isFinite(value)) throw Error()
+          if(!validValue(key,value)) throw Error()
           next.overrides[key]=value
         }
         generateAvatar(next)
@@ -128,7 +145,7 @@ function open(c){
   $('#age').oninput=e=>{config.age=+e.target.value;sync()}
   $('.sliders').oninput=e=>{
     if(!e.target.dataset.param)return
-    config.overrides[e.target.dataset.param]=+e.target.value
+    config.overrides[e.target.dataset.param]=e.target.type==='checkbox'?e.target.checked:+e.target.value
     preview()
   }
   sync()

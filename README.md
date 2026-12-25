@@ -45,6 +45,16 @@ Use string seeds to preserve leading zeros. Defaults are `npc-482`, `neutral`, `
 
 Each revision is a numeric stream counter. Increment `hair`, `facialHair` or `clothing` independently. Change `face`, `nose`, `mouth` and `jaw` together to reroll the face while preserving general anatomy. Overrides are absolute values after demographic adjustments. See `groups` in [model.js](engine/model.js) for keys. Inspect `avatar.p` for the actual values. Most range from −1 to 1. Derived age weights range from 0 to 1.
 
+### Tied hair
+
+Use `overrides: { hairLength: 1, volume: 0.3, tie: true, tieY: -0.3, gather: 0.6, tension: 0 }` to try a high ponytail. The editor disables tying when length or volume is insufficient and remembers the setting. The three sliders are active when hair is tied.
+
+- `tieY` moves the binding from high (−1) to low (1).
+- `gather` varies the fraction gathered from 20% (−1) to 100% (1).
+- `tension` progressively winds the free ends into a bun.
+
+`avatar.p.tie` is a boolean preference. Older numeric inputs still use the original threshold of greater than −0.06. Tied silhouettes change with this version of the engine.
+
 ## Inspection
 
 - `identity(seed, revisions)`, `adjust(base, gender, age)` and `constrain(aged, overrides)` are exported by [model.js](engine/model.js).

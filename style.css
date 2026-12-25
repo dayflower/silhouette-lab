@@ -65,6 +65,9 @@ details{background:white;border:1px solid var(--border);border-radius:10px;paddi
 summary{font-weight:bold;cursor:pointer}
 .sliders details:not(:first-child) label{display:grid;grid-template-columns:115px 1fr 42px;margin-top:12px}
 output{font:12px monospace;text-align:right}
+[data-param="tie"]{justify-self:start;width:16px;height:16px}
+#tieHint{color:var(--muted)}
+.sliders label:has(input:disabled){color:var(--muted);cursor:default}
 pre{overflow:auto;max-height:320px;font-size:12px}
 .editor>*{min-width:0}
 [role=status]{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:10px 20px;background:#27292e;color:white;border-radius:9px}

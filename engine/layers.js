@@ -25,10 +25,14 @@ function lock(name,root,w,h,drift,wave,bend,cut){
   }
   return a
 }
+export function canTie(p){
+  return unit(p.hairLength)**1.55>.37 && unit(p.volume)**.65>=.09
+}
 export function hair({skull:{cx,cy,rx,ry},L},p,seed,rev){
   const r=stream(seed,'locks',rev), parts=[], guide=[]
   const mass=unit(p.volume)**.65, len=unit(p.hairLength)**1.55
-  const tied=len>.37 && p.tie>-.06
+  const tied=canTie(p) && p.tie
+  const gathered=tied ? .2+.8*unit(p.gather) : 0
   const tight=tied?unit(p.tension):0
   const curl=unit(p.curl)**2, wave=unit(p.wave), neat=unit(p.groom)
   const amount=mass*(.18+Math.min(1,len*5))*(1+.22*p.thickness)
@@ -39,7 +43,7 @@ export function hair({skull:{cx,cy,rx,ry},L},p,seed,rev){
   const cap=path('hair',[cx,cy])
   const polar=(t,h)=>[cx+(rx+h)*Math.sin(t),cy-(ry+h)*Math.cos(t)]
   const surface=t=>{
-    const height=amount*(11+6*p.lift+4*Math.cos(4*t+4*wave)*wave+Math.max(0,t)*(4+4*p.fullness))*(1-.55*tight)
+    const height=amount*(11+6*p.lift+4*Math.cos(4*t+4*wave)*wave+Math.max(0,t)*(4+4*p.fullness))*(1-gathered*(.2+.55*tight))
     return polar(t,Math.max(1,height))
   }
   cap.line(surface(start))
@@ -72,25 +76,33 @@ export function hair({skull:{cx,cy,rx,ry},L},p,seed,rev){
       parts.push(a)
     }
   }
+  // Draw the loose lengths first so their random flow survives tying.
+  const h=(16+150*len+17*p.nape)*(.55+.55*mass)
+  const loose=1-gathered
+  for(let i=0;i<9 && loose>0;i++){
+    const x=cx+rx*(.42+i*.067*loose+.18*gathered),y=cy-4+i
+    const drop=h*(1+(.5-r())*unit(p.scatter)*.31)-i*1.4+5*Math.sin(i*.45)
+    const length=Math.min(242-y,Math.max(4,drop))*Math.sqrt(loose)
+    parts.push(lock('hair',[x,y],(5+mass*10)*Math.sqrt(loose),length,len*(16*p.flow+10*r())*loose,wave*(2+9*curl)*len*loose,4+14*curl,.35+.6*(1-neat)))
+  }
   if(tied){
     const t=1.56+.86*p.tieY
-    const anchor=polar(t,-6), size=10+mass*15
-    const x=anchor[0]+size*.64,y=anchor[1]
+    const bundle=(8+mass*16)*Math.sqrt(gathered)
+    const size=4+bundle*(.48+.55*tight)
+    const [x,y]=polar(t,size*.64-2)
     const bun=path('hair',[x+size,y])
     for(let i=0;i<9;i++){
       const at=(u,h)=>[x+h*Math.cos(u*Math.PI*2/9),y+h*Math.sin(u*Math.PI*2/9)]
       bun.c(at(i+.27,size*1.13),at(i+.72,size*(1.12+curl*.2)),at(i+1,size))
     }
     parts.push(bun)
-    for(let i=0;i<6 && tight<.64;i++){
-      parts.push(lock('hair',[x,y],size*.66,Math.min(231-y,(85+80*len)*(1-tight)*(.7+.3*r())),12+12*r(),6*wave+3,4+9*curl,.77))
-    }
-  }else{
-    const h=(16+150*len+17*p.nape)*(.55+.55*mass)
-    for(let i=0;i<9;i++){
-      const x=cx+rx*(.42+i*.067),y=cy-4+i
-      const drop=h*(1+(.5-r())*unit(p.scatter)*.31)-i*1.4+5*Math.sin(i*.45)
-      parts.push(lock('hair',[x,y],5+mass*10,Math.min(242-y,Math.max(4,drop)),len*(16*p.flow+10*r()),wave*(2+9*curl)*len,4+14*curl,.35+.6*(1-neat)))
+    // Wind the ends into the bun while their width and travel decrease.
+    const tail=stream(seed,'tail',rev)
+    const free=1-tight*tight
+    for(let i=0;i<6 && free>0;i++){
+      const length=Math.min(229-y,65+115*len)*(.70+.3*tail())*free
+      const drift=(17+13*tail())*free
+      parts.push(lock('hair',[x,y],bundle*.75*Math.sqrt(free),length,drift,(6*wave+3)*free,4+9*curl,.93))
     }
   }
   return {parts,guide}
