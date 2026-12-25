@@ -3,7 +3,7 @@ import {ages} from './engine/model.js'
 import {canTie} from './engine/layers.js'
 import {$,options,genders,view,setView} from './view.js'
 import {categories} from './categories.js'
-import {formOf} from './engine/beast.js'
+import {formOf} from './engine/common/random.js'
 
 const humanFields={
  '頭部・骨格':{aspect:'頭蓋の縦横比',length:'面長度',strength:'骨格の強さ',flesh:'肉付き',round:'顔の丸み',slope:'額の傾斜',brow:'眉弓の突出量',depth:'目元の深さ'},
@@ -73,6 +73,7 @@ function preview(sync=false){
       if(key==='antenna')$('#handleHint').hidden=!worker
       if(key==='angle'||key==='spacing')input.disabled=worker && !avatar.L.handle
     }
+    if(avatar.inactive)input.disabled=avatar.inactive.includes(key)
     const value=avatar.p[key]
     if(sync){
       input.value=value

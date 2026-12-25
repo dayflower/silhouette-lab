@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {generateAvatar as gen,renderAvatar as svg} from './engine/index.js'
-import {beastGroups,beastTypes,formOf} from './engine/beast.js'
+import {beastGroups,beastTypes} from './engine/beast.js'
 import {robotTypes} from './engine/robot.js'
-import {stream} from './engine/common/random.js'
+import {stream,formOf} from './engine/common/random.js'
 import {flatten,crossing} from './engine/common/check.js'
 import {categories} from './categories.js'
 

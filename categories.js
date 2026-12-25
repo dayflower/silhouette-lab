@@ -1,5 +1,6 @@
 import {groupsForRobot,robotType} from './engine/robot.js'
 import {beastGroups} from './engine/beast.js'
+import {bladeGroups} from './engine/blade.js'
 
 // Categories selected by type rather than gender and age.
 export const categories={
@@ -52,5 +53,33 @@ export const categories={
       dragon:{'耳・角':'角',毛並み:'背棘'},
       feline:{口元:'口元・牙','耳・角':'耳'}
     }
+  },
+  blade:{
+    subject:'個体',typeLabel:'武器種',defaultType:'sword',
+    types:{sword:'直剣',saber:'曲刀',axe:'斧',scythe:'鎌'},
+    tabs:[['blade','武器種比較'],['wear','損傷比較']],
+    levels:['無傷','刃こぼれ','折損'],levelKeys:['damage'],
+    normalize:type=>type??'sword',
+    groupsFor:()=>bladeGroups,
+    rolls:{刃:'edge',損傷:'wear',鍔:'guard','柄・柄頭':'grip','布・鎖':'wrap',構え:'pose'},
+    fields:{
+      '刃':{length:'刃の長さ',width:'刃の幅',curve:'刃の膨らみ',point:'切っ先の長さ'},
+      '損傷':{damage:'損傷の型',depth:'損傷の大きさ'},
+      '鍔':{guardForm:'鍔の型',span:'鍔の大きさ',sweep:'鍔の反り'},
+      '柄・柄頭':{gripLength:'柄の長さ',thickness:'柄の太さ',pommelForm:'柄頭の型',pommel:'柄頭の大きさ'},
+      '布・鎖':{wrapForm:'まとうもの',trail:'長さ',wave:'なびき'},
+      '構え':{tilt:'傾き(−1 で直立)'}
+    },
+    typeLabels:{
+      saber:{curve:'刃の反り'},
+      axe:{length:'刃の張り出し',curve:'刃の反り',point:'下端の伸び',guardForm:'背の型',span:'背の大きさ',sweep:'背の反り'},
+      scythe:{curve:'刃の曲がり',point:'先端の厚み',guardForm:'柄頂の型',span:'柄頂の大きさ',sweep:'柄頂の反り'}
+    },
+    forms:Object.fromEntries(Object.entries({
+      sword:['棒鍔','翼鍔','輪鍔'],saber:['棒鍔','翼鍔','輪鍔'],
+      axe:['槌','棘','両刃'],scythe:['突起','羽根','輪']
+    }).map(([type,guardForm])=>[type,{guardForm,
+      damage:['無傷','刃こぼれ','折損'],pommelForm:['球','輪','石突'],wrapForm:['なし','布','鎖']}])),
+    typeTitles:{axe:{鍔:'背'},scythe:{鍔:'柄頂'}}
   }
 }

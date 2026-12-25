@@ -1,5 +1,5 @@
-import {sampleGroups,clamp} from './common/random.js'
-import {path,sample} from './common/geometry.js'
+import {sampleGroups,traits,formOf} from './common/random.js'
+import {path,sample,contour,turn} from './common/geometry.js'
 import {validate} from './common/check.js'
 
 export const beastGroups={
@@ -12,24 +12,6 @@ export const beastGroups={
 export const beastTypes=['wolf','raptor','dragon','feline']
 
 const CROP=244
-
-// Smooth closed contour through the points. A truthy third element marks a corner.
-function contour(name,points){
-  const n=points.length,a=path(name,points[0].slice(0,2))
-  const handle=(i,j)=>{
-    const [x,y,corner]=points[i],[u,v]=points[j]
-    if(corner)return [x,y]
-    const before=points[(i+n-1)%n],after=points[(i+1)%n]
-    const dx=after[0]-before[0],dy=after[1]-before[1]
-    const reach=.34*Math.hypot(u-x,v-y)/Math.hypot(dx,dy)*(j===(i+1)%n?1:-1)
-    return [x+dx*reach,y+dy*reach]
-  }
-  for(let i=0;i<n;i++){
-    const j=(i+1)%n
-    a.c(handle(i,j),handle(j,i),points[j].slice(0,2))
-  }
-  return a
-}
 
 // Pointed shape on the base a-b. A positive bend bows it toward its left side.
 function blade(name,a,b,tip,bend=0,belly=0){
@@ -66,15 +48,6 @@ function tufts(body,first,last,{count,length,width,lean,bend=0}){
     parts.push(tuft)
   }
   return parts
-}
-
-// Turn a form control into one of three distinct shapes.
-export const formOf=value=>value<-1/3?0:value>1/3?2:1
-
-const turn=([x,y,corner],[cx,cy],angle,scale=1)=>{
-  const c=Math.cos(angle)*scale,s=Math.sin(angle)*scale
-  const point=[cx+c*(x-cx)-s*(y-cy),cy+s*(x-cx)+c*(y-cy)]
-  return corner?[...point,1]:point
 }
 
 // Tapered horn that follows an arc. Angles are measured clockwise from upright.
@@ -231,7 +204,6 @@ function feline(p){
     L:{crown:points[0],stop:points[2],nose:points[5],fang:points[8],chin:points[12],throat:points[15],nape:points[21]}}
 }
 
-// This scale makes the three forms equally likely.
 const forms=['crestForm','coat']
 const builders={wolf,raptor,dragon,feline}
 
@@ -252,13 +224,7 @@ function fit(paths,L){
 export function generateBeast({seed='npc-482',type='wolf',revisions={},overrides={}}){
   if(!beastTypes.includes(type))throw Error('Invalid beast type')
   const base=sampleGroups(beastGroups,seed,revisions)
-  const p={},corrections=[]
-  for(const [key,value] of Object.entries(base)){
-    const target=overrides[key]??value*(forms.includes(key)?1.816:1.7)
-    if(!Number.isFinite(target))throw Error('Invalid beast parameter')
-    p[key]=clamp(target)
-    if(p[key]!==target)corrections.push([key,target,p[key]])
-  }
+  const {p,corrections}=traits(base,overrides,forms)
   const {body,L,parts}=builders[type](p)
   for(const key in L)L[key]=L[key].slice(0,2)
   fit([body,...parts],L)

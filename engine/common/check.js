@@ -37,7 +37,7 @@ export function validate(body,parts,log){
   const paths=[]
   let outline
   for(const a of [body,...parts]){
-    for(const xy of [a.start,...a.segments.flat()]){
+    for(const xy of [a,...a.holes??[]].flatMap(b=>[b.start,...b.segments.flat()])){
       for(let i=0;i<2;i++){
         if(!Number.isFinite(xy[i])) throw Error('Invalid coordinate')
         const v=clamp(xy[i],2,254)
@@ -65,7 +65,8 @@ export function validate(body,parts,log){
       }
     }
     if(a===body)outline=poly
-    if(a!==body && !poly.some(pt=>inside(pt,outline)) &&
+    // Free parts may float beside the body.
+    if(a!==body && !a.free && !poly.some(pt=>inside(pt,outline)) &&
       !paths.slice(1).some(b=>b.name===a.name && poly.some(pt=>inside(pt,b.poly)))){
       log.push([a.name,'detached','removed'])
       continue

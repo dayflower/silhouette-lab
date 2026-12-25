@@ -6,11 +6,11 @@ A standalone Japanese profile editor and a portable, dependency-free SVG generat
 python3 -m http.server 8173 --bind 127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs` and `node test-beast.mjs`. They are independent and can run at the same time. No installation or build step is required.
+Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs`, `node test-beast.mjs` and `node test-blade.mjs`. They are independent and can run at the same time. No installation or build step is required.
 
 ## Using the app
 
-- Select 人間 (human), ロボット (robot) or 獣 (beast) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show four species for each seed or three coat volumes for the same animal.
+- Select 人間 (human), ロボット (robot), 獣 (beast) or 意思ある道具 (blade) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show four species for each seed or three coat volumes for the same animal. Blade comparisons show four weapons for each seed or three states of damage for the same weapon.
 - Enter a master seed and submit to derive 96 portrait seeds. Submitting the unchanged seed picks a new master. The dice button also randomizes it. The small circular arrow rerolls one identity, including its variants in comparison rows.
 - Open a card to edit it. The editor works on a separate copy of the selection. For humans, use the age and gender controls to compare a specific identity. The comparison tabs use the first nine seed slots. Horizontal scrolling preserves the comparison order on narrow displays.
 - Changes are local to the page. Save JSON or copy a share URL before selecting another portrait. The URL fragment stores generation and rendering settings. Recipients need access to the same application version at the URL's origin.
@@ -127,6 +127,38 @@ All types share the same parameters and seeded values, which each outline interp
 Combine feline forms to suggest a species. Round ears with a cheek ruff resemble a tiger, round ears with a mane a lion, and pointed ears with short fur a domestic cat. Stripes are not drawn. High `hook` values grow saber-like fangs.
 
 Use `showCrest` and `showMane` to hide the optional parts. Results have the same fields as robots.
+
+### Blades
+
+Select `blade` to use the [blade generator](engine/blade.js) for sentient weapons. The types are `sword` (default), `saber`, `axe` and `scythe`. The whole weapon floats in the center of the frame.
+
+```js
+const recipe = { kind: 'blade', type: 'axe', seed: '0034' }
+const idle = generateAvatar(recipe)
+const guarding = generateAvatar({ ...recipe, overrides: { tilt: -1 } })
+```
+
+A `tilt` of −1 raises the weapon upright, which gives the same individual a guarding pose. Overrides set absolute values from −1 to 1.
+
+| Revision | Parameters |
+| --- | --- |
+| `edge` | length, width, curve, point |
+| `wear` | damage, depth |
+| `guard` | guardForm, span, sweep |
+| `grip` | gripLength, thickness, pommelForm, pommel |
+| `wrap` | wrapForm, trail, wave |
+| `pose` | tilt |
+
+Four parameters select one of three forms, using the same thresholds as beasts.
+
+| Parameter | Forms |
+| --- | --- |
+| `damage` | intact, chipped, broken with floating shards |
+| `guardForm` | bar, wings, ring (sword and saber). Hammer, spike, twin blade (axe). Finial, vane, ring (scythe) |
+| `pommelForm` | orb, ring, spike |
+| `wrapForm` | none, cloth, chain |
+
+Use `showHilt` and `showWrap` to hide optional parts. Shards always remain visible. Results have the same fields as beasts plus `inactive`, which lists the parameters without effect in the selected forms.
 
 ## Inspection
 

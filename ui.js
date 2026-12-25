@@ -7,6 +7,8 @@ import {categories} from './categories.js'
 const icons={
  robot:'M5 7h14v13H5z M12 7V3 M10 3h4 M2 12v4 M22 12v4 M9 12v2 M15 12v2',
  beast:'M4 3l5 4h6l5-4v9l-5 9H9l-5-9z M9 12h.6 M14.5 12h.6 M10.5 17h3',
+ blade:'M12 2l3 4v9H9V6z M5 15h14 M12 15v7',
+ wear:'M9 22V9l3 2 3-3v14z M9 5l3-3 3 2-3 3z',
  mane:'M5 21C5 12 8 6 12 3c4 3 7 9 7 18 M9 21c0-5 1-8 3-11 2 3 3 6 3 11',
  armor:'M12 2L3 6v5q0 7 9 11 9-4 9-11V6z M12 3v18',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
