@@ -8,7 +8,8 @@
 4. Japanese comparison grids, continuous age control, detail editing, diagnostics, recipe import, sharing and transparent SVG export.
 5. Wolf, raptor, dragon and feline silhouettes with shared traits, covered by 16,000 generated cases in `test-beast.mjs`.
 6. Sword, saber, axe and scythe silhouettes with damage, cloth and chains, covered by 16,000 generated cases in `test-blade.mjs`.
-7. Geometry checks, automated stress tests and browser inspection at each phase.
+7. Wisp, gale, halo and frost spirits with drifting lights, covered by 16,000 generated cases in `test-spirit.mjs`.
+8. Geometry checks, automated stress tests and browser inspection at each phase.
 
 The design separates a portable ES module engine from the browser editor. The public entry points are `generateAvatar(recipe)` and `renderAvatar(avatar, options)` in [engine/index.js](engine/index.js). Intermediate anatomy and diagnostics remain available as JSON-compatible data. See [API usage](README.md) and [design notes](GENERATION_DESIGN.md).
 

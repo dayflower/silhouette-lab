@@ -34,8 +34,12 @@ A weapon is drawn upright in local coordinates, tilted as a whole, then centered
 
 Holes belong to the path they pierce and are cut out with the even-odd rule. Other paths can still cover them, so grips and blades stop short of the eye in the guard. Crossing checks cover outer contours only.
 
+## Spirits
+
+Flames, wind bands and broken rings are strips of varying half-width along a parametric curve. Frost uses only straight-edged polygons to contrast with them. The body is the core, the widest wind band or a block of ice. Eyes are holes in the body, so strands of a wisp start on the side opposite to them. Lights come from a separate stream of candidate positions. Candidates inside or close to another shape are skipped, which means that moving a strand can also move some lights. Fading narrows the strands without changing their curves.
+
 ## Validation and output
 
 The generator checks anatomical order, finite control coordinates and viewBox limits. The convex hull property bounds a cubic when its controls and endpoints are in bounds. Each closed path is flattened with 12 intervals per cubic. An ordered sweep compares segments with overlapping vertical ranges for strict crossings. The repair pass shortens the offending handles to the endpoints. A persistently invalid accessory path is discarded and logged. An invalid body raises an error. No substitute character is used.
 
-A sampled point of each accessory must lie within the body or a previously accepted path of its own layer, unless the path is marked `free`. Blade parts use this mark so that shards and chains can float. Different paths intentionally overlap. The exported SVG uses separate closed paths, a common fill and an optional horizontal reflection. This preserves editable geometry and avoids polygon union dependencies. Numerical serialization rounds coordinates to three decimal places. Debug overlays are generated separately from the same geometry.
+A sampled point of each accessory must lie within the body or a previously accepted path of its own layer, unless the path is marked `free`. Blade and spirit parts use this mark so that shards, chains and lights can float. Different paths intentionally overlap. The exported SVG uses separate closed paths, a common fill and an optional horizontal reflection. This preserves editable geometry and avoids polygon union dependencies. Numerical serialization rounds coordinates to three decimal places. Debug overlays are generated separately from the same geometry.

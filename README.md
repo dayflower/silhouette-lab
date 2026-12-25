@@ -6,11 +6,11 @@ A standalone Japanese profile editor and a portable, dependency-free SVG generat
 python3 -m http.server 8173 --bind 127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs`, `node test-beast.mjs` and `node test-blade.mjs`. They are independent and can run at the same time. No installation or build step is required.
+Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs`, `node test-beast.mjs`, `node test-blade.mjs` and `node test-spirit.mjs`. They are independent and can run at the same time. No installation or build step is required.
 
 ## Using the app
 
-- Select 人間 (human), ロボット (robot), 獣 (beast) or 意思ある道具 (blade) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show four species for each seed or three coat volumes for the same animal. Blade comparisons show four weapons for each seed or three states of damage for the same weapon.
+- Select 人間 (human), ロボット (robot), 獣 (beast), 意思ある道具 (blade) or 精霊 (spirit) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show four species for each seed or three coat volumes for the same animal. Blade comparisons show four weapons for each seed or three states of damage for the same weapon. Spirit comparisons show four kinds for each seed or three stages of fading for the same spirit.
 - Enter a master seed and submit to derive 96 portrait seeds. Submitting the unchanged seed picks a new master. The dice button also randomizes it. The small circular arrow rerolls one identity, including its variants in comparison rows.
 - Open a card to edit it. The editor works on a separate copy of the selection. For humans, use the age and gender controls to compare a specific identity. The comparison tabs use the first nine seed slots. Horizontal scrolling preserves the comparison order on narrow displays.
 - Changes are local to the page. Save JSON or copy a share URL before selecting another portrait. The URL fragment stores generation and rendering settings. Recipients need access to the same application version at the URL's origin.
@@ -159,6 +159,39 @@ Four parameters select one of three forms, using the same thresholds as beasts.
 | `wrapForm` | none, cloth, chain |
 
 Use `showHilt` and `showWrap` to hide optional parts. Shards always remain visible. Results have the same fields as beasts plus `inactive`, which lists the parameters without effect in the selected forms.
+
+### Spirits
+
+Select `spirit` to use the [spirit generator](engine/spirit.js) for formless beings. The types are `wisp` (default), `gale`, `halo` and `frost`.
+
+```js
+const recipe = { kind: 'spirit', type: 'wisp', seed: '0034' }
+const idle = generateAvatar(recipe)
+const guarding = generateAvatar({ ...recipe, overrides: { fade: 1 } })
+```
+
+A `fade` of 1 thins the strands and adds lights, which gives the same individual a guarding pose. Overrides set absolute values from −1 to 1.
+
+| Revision | Parameters |
+| --- | --- |
+| `core` | size, aspect, eyes, gaze |
+| `flow` | flowForm, strands, length, wave |
+| `drift` | lean, spread |
+| `motes` | moteForm, amount, scatter |
+| `fade` | fade |
+
+`eyes`, `flowForm` and `moteForm` select one of three forms, using the same thresholds as beasts. The eyes are none, single or paired. The lights are orbs, stars or droplets.
+
+| Type | `flowForm` |
+| --- | --- |
+| Wisp | rising flame, surrounding flames, trailing comet |
+| Gale | spiral, whirlwind, streams |
+| Halo | single ring, double ring, rays |
+| Frost | snowflake, crystal cluster, icicles |
+
+For frost, `wave` opens the branches of a snowflake and makes other ice uneven. `spread` lengthens the branches or widens the fan.
+
+Use `showFlow` and `showMotes` to hide optional parts. Results have the same fields as blades.
 
 ## Inspection
 

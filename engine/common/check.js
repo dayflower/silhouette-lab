@@ -25,7 +25,7 @@ export function crossing(points){
     }
   }
 }
-function inside([x,y],polygon){
+export function inside([x,y],polygon){
   let odd=false
   for(let i=1;i<polygon.length;i++){
     const [a,b]=polygon[i-1],[c,d]=polygon[i]

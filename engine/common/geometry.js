@@ -39,3 +39,29 @@ export const turn=([x,y,corner],[cx,cy],angle,scale=1)=>{
   const point=[cx+c*(x-cx)-s*(y-cy),cy+s*(x-cx)+c*(y-cy)]
   return corner?[...point,1]:point
 }
+
+export const corner=([x,y])=>[x,y,1]
+
+export const oval=(name,cx,cy,rx,ry=rx,angle=0)=>contour(name,Array.from({length:8},(_,i)=>{
+  const a=i*Math.PI/4
+  return turn([cx+rx*Math.sin(a),cy-ry*Math.cos(a)],[cx,cy],angle)
+}))
+// Cut holes out of a path.
+export const pierced=(a,...holes)=>Object.assign(a,{holes})
+
+// Paths may share point arrays, so each one is moved only once.
+export function relocate(paths,map,extra=[]){
+  const points=paths.flatMap(a=>[a,...a.holes??[]]).flatMap(a=>[a.start,...a.segments.flat()])
+  for(const pt of new Set([...points,...extra]))[pt[0],pt[1]]=map(pt)
+}
+
+// Center a floating figure and shrink it if its full extent does not fit.
+export function center(paths,L){
+  const points=paths.flatMap(a=>[a.start,...a.segments.flat()])
+  const [x0,x1,y0,y1]=[0,1].flatMap(k=>{
+    const values=points.map(pt=>pt[k])
+    return [Math.min(...values),Math.max(...values)]
+  })
+  const scale=Math.min(1.12,240/Math.max(x1-x0,y1-y0))
+  relocate(paths,([x,y])=>[128+(x-(x0+x1)/2)*scale,128+(y-(y0+y1)/2)*scale],Object.values(L))
+}

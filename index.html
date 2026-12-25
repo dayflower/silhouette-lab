@@ -14,7 +14,7 @@
 </nav>
 </div></header>
 <main class="wrap">
-<div class="row heading"><select id="kind" aria-label="カテゴリ"><option value="human">人間</option><option value="robot">ロボット</option><option value="beast">獣</option><option value="blade">意思ある道具</option></select><h1></h1><span id="count"></span>
+<div class="row heading"><select id="kind" aria-label="カテゴリ"><option value="human">人間</option><option value="robot">ロボット</option><option value="beast">獣</option><option value="blade">意思ある道具</option><option value="spirit">精霊</option></select><h1></h1><span id="count"></span>
 <form id="batch">
 <label for="master">マスターシード</label>
 <div class="field"><input id="master" value="482" required maxlength="80"><button type="button" id="dice" title="ランダムシード" data-icon="dice"></button></div>
@@ -32,6 +32,10 @@
 <div class="row switches" data-layers="blade" hidden>
 <label><input type="checkbox" checked id="showHilt">柄・鍔</label>
 <label><input type="checkbox" checked id="showWrap">布・鎖</label>
+</div>
+<div class="row switches" data-layers="spirit" hidden>
+<label><input type="checkbox" checked id="showFlow">流れ</label>
+<label><input type="checkbox" checked id="showMotes">光の粒</label>
 </div>
 <div class="row switches" data-layers="human">
 <label><input type="checkbox" checked id="showHair">髪</label>

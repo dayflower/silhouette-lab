@@ -1,6 +1,7 @@
 import {groupsForRobot,robotType} from './engine/robot.js'
 import {beastGroups} from './engine/beast.js'
 import {bladeGroups} from './engine/blade.js'
+import {spiritGroups} from './engine/spirit.js'
 
 // Categories selected by type rather than gender and age.
 export const categories={
@@ -81,5 +82,31 @@ export const categories={
     }).map(([type,guardForm])=>[type,{guardForm,
       damage:['無傷','刃こぼれ','折損'],pommelForm:['球','輪','石突'],wrapForm:['なし','布','鎖']}])),
     typeTitles:{axe:{鍔:'背'},scythe:{鍔:'柄頂'}}
+  },
+  spirit:{
+    subject:'個体',typeLabel:'種類',defaultType:'wisp',
+    types:{wisp:'燐光',gale:'突風',halo:'光輪',frost:'氷雪'},
+    tabs:[['spirit','種類比較'],['fade','濃さ比較']],
+    levels:['濃い','標準','薄い'],levelKeys:['fade'],
+    normalize:type=>type??'wisp',
+    groupsFor:()=>spiritGroups,
+    rolls:{核:'core',流れ:'flow',漂い:'drift',光の粒:'motes',濃さ:'fade'},
+    fields:{
+      '核':{size:'核の大きさ',aspect:'核の平たさ',eyes:'目の型',gaze:'目の縦の開き'},
+      '流れ':{flowForm:'流れの型',strands:'本数',length:'長さ',wave:'揺らぎ'},
+      '漂い':{lean:'傾き',spread:'広がり'},
+      '光の粒':{moteForm:'粒の型',amount:'粒の数',scatter:'散らばり'},
+      '濃さ':{fade:'薄まり'}
+    },
+    typeLabels:{
+      gale:{size:'帯の太さ',aspect:'帯の形',length:'風の大きさ'},
+      halo:{length:'輪・光条の大きさ',spread:'隙間'},
+      frost:{flowForm:'氷の型',strands:'枝・氷の本数',length:'枝・氷の長さ',wave:'枝の開き・不揃い',spread:'枝の長さ・広がり'}
+    },
+    forms:Object.fromEntries(Object.entries({
+      wisp:['立ちのぼる','取り巻く','尾を引く'],gale:['渦','つむじ','疾風'],
+      halo:['一重の輪','二重の輪','光条'],frost:['雪の結晶','氷晶','つらら']
+    }).map(([type,flowForm])=>[type,{flowForm,eyes:['なし','一つ目','二つ目'],moteForm:['丸','星','雫']}])),
+    typeTitles:{gale:{核:'帯'},frost:{流れ:'氷'}}
   }
 }

@@ -9,6 +9,8 @@ const icons={
  beast:'M4 3l5 4h6l5-4v9l-5 9H9l-5-9z M9 12h.6 M14.5 12h.6 M10.5 17h3',
  blade:'M12 2l3 4v9H9V6z M5 15h14 M12 15v7',
  wear:'M9 22V9l3 2 3-3v14z M9 5l3-3 3 2-3 3z',
+ spirit:'M12 2c1 5 7 7 7 13a7 7 0 0 1-14 0c0-4 3-5 4-8 1 1 2 2 2 3 1-2 2-5 1-8z M10 16h.6 M14 16h.6',
+ fade:'M12 3a9 9 0 0 0 0 18z M15 4.5h.6 M18 8h.6 M19.5 12h.6 M18 16h.6 M15 19.5h.6',
  mane:'M5 21C5 12 8 6 12 3c4 3 7 9 7 18 M9 21c0-5 1-8 3-11 2 3 3 6 3 11',
  armor:'M12 2L3 6v5q0 7 9 11 9-4 9-11V6z M12 3v18',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',

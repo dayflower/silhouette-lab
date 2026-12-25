@@ -1,5 +1,5 @@
 import {sampleGroups,traits,formOf,stream} from './common/random.js'
-import {contour,turn} from './common/geometry.js'
+import {contour,turn,corner,oval,pierced,relocate,center} from './common/geometry.js'
 import {validate} from './common/check.js'
 
 export const bladeGroups={
@@ -14,7 +14,6 @@ export const bladeTypes=['sword','saber','axe','scythe']
 
 const forms=['damage','guardForm','pommelForm','wrapForm']
 const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
-const corner=([x,y])=>[x,y,1]
 
 // Weapons are drawn upright with the tip toward negative y, then tilted as a whole.
 // Each one is described by its cutting edge and its back, both running from t = 0 to a shared tip at t = 1.
@@ -112,17 +111,6 @@ function wear(shape,p,random){
   return {body,parts}
 }
 
-// Paths may share point arrays, so each one is moved only once.
-function relocate(paths,map,extra=[]){
-  const points=paths.flatMap(a=>[a,...a.holes??[]]).flatMap(a=>[a.start,...a.segments.flat()])
-  for(const pt of new Set([...points,...extra]))[pt[0],pt[1]]=map(pt)
-}
-
-const oval=(name,cx,cy,rx,ry=rx,angle=0)=>contour(name,Array.from({length:8},(_,i)=>{
-  const a=i*Math.PI/4
-  return turn([cx+rx*Math.sin(a),cy-ry*Math.cos(a)],[cx,cy],angle)
-}))
-const pierced=(a,...holes)=>Object.assign(a,{holes})
 const mirrored=(name,half)=>contour(name,[...half,...half.slice(1,-1).reverse().map(([x,y,c])=>c?[-x,y,1]:[-x,y])])
 
 // Crossguard around a pierced boss. The blade ends above the hole and the grip starts below it.
@@ -202,17 +190,6 @@ function wrap(p,at,tilt){
 
 const builders={sword,saber,axe,scythe}
 
-// Center the weapon and shrink it if its full extent does not fit.
-function fit(paths,L){
-  const points=paths.flatMap(a=>[a.start,...a.segments.flat()])
-  const [x0,x1,y0,y1]=[0,1].flatMap(k=>{
-    const values=points.map(pt=>pt[k])
-    return [Math.min(...values),Math.max(...values)]
-  })
-  const scale=Math.min(1.12,240/Math.max(x1-x0,y1-y0))
-  relocate(paths,([x,y])=>[128+(x-(x0+x1)/2)*scale,128+(y-(y0+y1)/2)*scale],Object.values(L))
-}
-
 export function generateBlade({seed='npc-482',type='sword',revisions={},overrides={}}){
   if(!bladeTypes.includes(type))throw Error('Invalid blade type')
   const base=sampleGroups(bladeGroups,seed,revisions)
@@ -232,7 +209,7 @@ export function generateBlade({seed='npc-482',type='sword',revisions={},override
   const parts=[...hilt,...cloth,...shards]
   const L={tip:shape.edge(1),base:mix(shape.edge(0),shape.back(0),.5),pommel:[0,end],knot}
   relocate([body,...parts],pt=>turn(pt,[0,0],-tilt),Object.values(L))
-  fit([body,...parts],L)
+  center([body,...parts],L)
   const inactive=[...formOf(p.damage)===0?['depth']:[],...formOf(p.wrapForm)===0?['trail','wave']:[]]
   return {kind:'blade',seed,type,base,p,corrections,inactive,body,L,paths:validate(body,parts,corrections)}
 }

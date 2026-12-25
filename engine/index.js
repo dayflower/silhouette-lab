@@ -1,6 +1,7 @@
 import {generateRobot} from './robot.js'
 import {generateBeast} from './beast.js'
 import {generateBlade} from './blade.js'
+import {generateSpirit} from './spirit.js'
 export {renderAvatar} from './common/render.js'
 import {identity,adjust,constrain} from './model.js'
 import {anatomy,validateAnatomy} from './shape.js'
@@ -10,6 +11,7 @@ export function generateAvatar(recipe={}){
   if(recipe.kind==='robot')return generateRobot(recipe)
   if(recipe.kind==='beast')return generateBeast(recipe)
   if(recipe.kind==='blade')return generateBlade(recipe)
+  if(recipe.kind==='spirit')return generateSpirit(recipe)
   if(recipe.kind!==undefined && recipe.kind!=='human')throw Error('Invalid avatar kind')
   return generateHuman(recipe)
 }
