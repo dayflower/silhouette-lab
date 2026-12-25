@@ -7,7 +7,7 @@ const fields={
  '頭部・骨格':{aspect:'頭蓋の縦横比',length:'面長度',strength:'骨格の強さ',flesh:'肉付き',round:'顔の丸み',slope:'額の傾斜',brow:'眉弓の突出量',depth:'目元の深さ'},
  '鼻・口元':{noseLength:'鼻の長さ',reach:'鼻の突出量',bridge:'鼻背の曲率',tip:'鼻先の角度',lips:'唇の厚さ',muzzle:'口元の突出量'},
  '顎・首':{chinLength:'顎の長さ',chin:'顎の突出量',square:'顎の角張り',sag:'顎下のたるみ',neck:'首の太さ',posture:'姿勢'},
- '髪':{volume:'毛量',hairLength:'髪の長さ',curl:'巻き具合',fringe:'前髪の長さ',flow:'毛流れ',lift:'頭頂の高さ',tie:'結髪',tieY:'結髪位置',gather:'束ねる毛量',tension:'結束の強さ'},
+ '髪':{volume:'毛量',hairLength:'髪の長さ',curl:'巻き具合',evenness:'毛先の揃い方',fringe:'前髪の長さ',flow:'毛流れ',lift:'頭頂の高さ',tie:'結髪',tieY:'結髪位置',gather:'束ねる毛量',tension:'結束の強さ'},
  '髭・衣服':{density:'髭の密度',beardLength:'髭の長さ',collar:'襟の高さ',hood:'フードの大きさ',drape:'フードの垂れ方'}
 }
 const flags={skull:'頭蓋楕円',lines:'基準線',points:'特徴点',names:'名称',controls:'制御点',handles:'ハンドル',outline:'輪郭線',guide:'髪の基準線',layers:'レイヤー色',box:'境界枠'}
@@ -74,7 +74,8 @@ function sync(){
 }
 function control([key,label]){
   if(key==='tie')return `<label>${label}<input type="checkbox" data-param="tie" aria-describedby="tieHint"></label><small id="tieHint"></small>`
-  return `<label>${label}<input type="range" min="-1" max="1" step=".01" data-param="${key}"><output></output></label>`
+  const hint=key==='evenness'?'<small id="cutHint">結髪をオフにすると、長さは 0 で顎、1 で肩まで。巻き具合を −1 にするとストレートになり、毛先は 1 で水平に揃います。</small>':''
+  return `<label>${label}<input type="range" min="-1" max="1" step=".01" data-param="${key}"><output></output></label>${hint}`
 }
 function open(c){
   config=c
@@ -145,6 +146,10 @@ function open(c){
   $('#age').oninput=e=>{config.age=+e.target.value;sync()}
   $('.sliders').oninput=e=>{
     if(!e.target.dataset.param)return
+    // Keep a currently loose cut loose when the length first permits tying.
+    if(['hairLength','volume'].includes(e.target.dataset.param) && !canTie(avatar.p) && !Object.hasOwn(config.overrides,'tie')){
+      config.overrides.tie=false
+    }
     config.overrides[e.target.dataset.param]=e.target.type==='checkbox'?e.target.checked:+e.target.value
     preview()
   }

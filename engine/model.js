@@ -17,7 +17,7 @@ const groups={
   mouth:'lips muzzle balance philtrum',
   jaw:'chinLength chin square sag pitch',
   body:'throat back',
-  hair:'volume hairLength thickness hairline recession exposure fringe flow lift fullness nape count width scatter wave curl groom tie tieY tension gather',
+  hair:'volume hairLength thickness hairline recession exposure fringe flow lift fullness nape count width scatter wave curl groom tie tieY tension gather evenness',
   facialHair:'density beardLength comb twist trim link moustache goatee cheek side',
   clothing:'collar opening tilt padding spread hood drape',
   aging:'tempo maturity loss',

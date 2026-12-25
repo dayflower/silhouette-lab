@@ -45,6 +45,10 @@ Use string seeds to preserve leading zeros. Defaults are `npc-482`, `neutral`, `
 
 Each revision is a numeric stream counter. Increment `hair`, `facialHair` or `clothing` independently. Change `face`, `nose`, `mouth` and `jaw` together to reroll the face while preserving general anatomy. Overrides are absolute values after demographic adjustments. See `groups` in [model.js](engine/model.js) for keys. Inspect `avatar.p` for the actual values. Most range from −1 to 1. Derived age weights range from 0 to 1.
 
+### Loose hair
+
+Turn tying off and use `curl: -1` for straight strands. The `flow` value controls the sweep and `evenness` adjusts the ends from broken tips (−1) to a horizontal cut (1). Try `overrides: { tie: false, curl: -1, flow: 0, hairLength: 0, evenness: 1, fringe: 0.95 }` for a straight bob. Increase `hairLength` to 1 to reach the shoulder crop. Volume influences width, and the nape trait can vary the length of uneven cuts. The new hair geometry changes the appearance of earlier recipes.
+
 ### Tied hair
 
 Use `overrides: { hairLength: 1, volume: 0.3, tie: true, tieY: -0.3, gather: 0.6, tension: 0 }` to try a high ponytail. The editor disables tying when length or volume is insufficient and remembers the setting. The three sliders are active when hair is tied.

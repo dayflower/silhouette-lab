@@ -124,3 +124,28 @@ for(const key of ['tieY','gather','tension']){
   }
   assert.equal(unique.size,201,key)
 }
+
+// The outer edge is vertical without flow or curl. A level cut has
+// a horizontal run at chin height, independent of the hair volume.
+for(const age of Object.keys(ages)){
+  for(const volume of [-.7,0,.9]){
+    const cut=overrides=>gen({seed:'444480',age,overrides:{
+      volume,tie:false,curl:-1,hairLength:0,evenness:1,flow:0,fringe:1,...overrides
+    }})
+    const bob=cut({})
+    const sheet=a=>flatten(hairPaths(a).at(-1),12)
+    const points=sheet(bob)
+    const chin=bob.L.under[1]
+    assert.ok(points.every(([,y])=>y<=chin+1e-6))
+    const edge=points.filter(([,y])=>Math.abs(y-chin)<1e-6).map(([x])=>x)
+    assert.ok(Math.max(...edge)-Math.min(...edge)>30)
+    const back=Math.max(...points.map(([x])=>x))
+    assert.ok(points.filter(([x])=>Math.abs(x-back)<1e-6).length>=30)
+    assert.equal(hairData(cut({wave:-1})),hairData(cut({wave:1})))
+    assert.notEqual(hairData(bob),hairData(cut({evenness:-1})))
+    assert.notEqual(hairData(bob),hairData(cut({curl:1})))
+    const long=sheet(cut({hairLength:1}))
+    assert.ok(Math.abs(Math.max(...long.map(([,y])=>y))-244)<1e-6)
+    assert.ok(!crossing(long))
+  }
+}

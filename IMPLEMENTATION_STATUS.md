@@ -18,12 +18,14 @@ Measured locally with Node.js 24.19.0 using `node test.mjs`. The counted batch c
 | --- | ---: |
 | Generated | 12,000 |
 | Passed | 12,000 |
-| At least one logged adjustment | 9,671 |
-| Path bounds or handle repairs, included above | 111 |
+| At least one logged adjustment | 9,664 |
+| Path bounds or handle repairs, included above | 72 |
 | Failed | 0 |
 | Failed seeds | None |
-| Generation including validation | 8,920 ms |
-| Mean per character | 0.743 ms |
+| Generation including validation | 8,323 ms |
+| Mean per character | 0.694 ms |
+
+Loose hair tests cover four ages at three volumes. They check for a straight back edge, a horizontal cut at chin height, independence from wave amplitude at minimum curl, and extension to y = 244 at full length. Browser checks covered four identities with different lengths, curls and cut lines.
 
 For a long-haired npc-482, each of the three tying controls produced 201 distinct hair path sets. The sampled right and lower bounds moved by less than four viewBox units between adjacent steps. Tests also cover numeric legacy inputs and inactive controls. Distinct paths do not guarantee visible differences at small sizes.
 
