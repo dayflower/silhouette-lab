@@ -19,10 +19,11 @@ export function sampleGroups(groups,seed,revisions={}){
   return p
 }
 
-// Turn a form control into one of three distinct shapes.
-export const formOf=value=>value<-1/3?0:value>1/3?2:1
+// Turn a form control into one of several distinct shapes, three by default.
+export const formOf=(value,count=3)=>count===3?(value<-1/3?0:value>1/3?2:1):
+  Math.min(count-1,Math.floor((value+1)/2*count))
 
-// Apply overrides and widen the seeded values. Form keys use a scale that makes their three forms equally likely.
+// Apply overrides and widen the seeded values. Form keys use a scale that makes three or four forms about equally likely.
 export function traits(base,overrides,forms){
   const p={},corrections=[]
   for(const [key,value] of Object.entries(base)){

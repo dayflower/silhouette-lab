@@ -92,7 +92,7 @@ Use `showVisor`, `showSensors` and `showArmor` to hide optional parts. The struc
 
 ### Beasts
 
-Select `beast` to use the [beast generator](engine/beast.js). The types are `wolf` (default), `raptor`, `dragon`, `feline` and `worm`.
+Select `beast` to use the [beast generator](engine/beast.js). The types are `wolf` (default), `raptor`, `dragon`, `feline`, `worm` and `whale`.
 
 ```js
 const beast = generateAvatar({
@@ -107,15 +107,15 @@ const beastSvg = renderAvatar(beast, { showMane: false })
 
 All types share the same parameters and seeded values, which each outline interprets in its own way. Overrides set absolute values from −1 to 1.
 
-| Revision | Parameters | Wolf | Raptor | Dragon | Feline | Worm |
-| --- | --- | --- | --- | --- | --- | --- |
-| `head` | size, brow, jaw, pitch | head | head | head | head | maw size and rim |
-| `muzzle` | length, depth, hook, mouth | muzzle | beak | snout and fang | muzzle and fang | reach, lips and teeth |
-| `crest` | crestLength, angle, curve, crestForm | ears | crest feathers | horns | ears | mouthparts |
-| `mane` | volume, spike, flow, coat | fur | feathers | dorsal spines | fur | plates, spines or bristles |
-| `frame` | neck, chest, posture | neck and chest | neck and chest | neck and chest | neck and chest | trunk |
+| Revision | Parameters | Wolf | Raptor | Dragon | Feline | Worm | Whale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `head` | size, brow, jaw, pitch | head | head | head | head | maw size and rim | head |
+| `muzzle` | length, depth, hook, mouth | muzzle | beak | snout and fang | muzzle and fang | reach, lips and teeth | upper jaw and gape |
+| `crest` | crestLength, angle, curve, crestForm | ears | crest feathers | horns | ears | mouthparts | spout |
+| `mane` | volume, spike, flow, coat | fur | feathers | dorsal spines | fur | plates, spines or bristles | baleen or teeth |
+| `frame` | neck, chest, posture | neck and chest | neck and chest | neck and chest | neck and chest | trunk | body and tail |
 
-`crestForm` and `coat` select distinct shapes. Values below −1/3, up to 1/3 and above 1/3 choose the first, second and third form.
+`crestForm` and `coat` select distinct shapes. Values below −1/3, up to 1/3 and above 1/3 choose the first, second and third form. Controls with four forms divide the range into equal quarters.
 
 | Type | `crestForm` | `coat` |
 | --- | --- | --- |
@@ -124,8 +124,19 @@ All types share the same parameters and seeded values, which each outline interp
 | Dragon | swept, ram, multiple horns | spines, fin, mane |
 | Feline | round, pointed, flattened ears | short fur, cheek ruff, mane |
 | Worm | mandibles, feelers, petal jaws | ring plates, spines, bristles |
+| Whale | no spout, twin jets, fountain, fan | bare mouth, baleen, teeth, tusks |
 
 Worms add four traits of their own to the `frame` group. `girth` and `extent` set the thickness and length of the whole trunk, and `rings` its number of segments from 5 to 14. `poseForm` selects a hooked neck, a double bend or an upward strike. Thick or short worms bend less than slender ones. Use `groupsForBeast(type)` to list the traits of a type.
+
+Whales add `pleats`, `fluke` and `tail` to the same group for the number of throat grooves, the size of the tail fin (or the length of a finless tail) and its height. Five more traits select structures. Their mouths always stay open, and `mouth` widens the gape. Controls of absent parts are listed in `inactive`.
+
+| Whale trait | Forms |
+| --- | --- |
+| `headForm` | flat, blunt, round |
+| `pleatForm` | none, long, short |
+| `flukeForm` | forked, broad fork, none (a long serpent-like tail) |
+| `finForm` | none, dorsal fin, knuckles |
+| `poseForm` | raised tail, trailing tail, rearing head |
 
 Combine feline forms to suggest a species. Round ears with a cheek ruff resemble a tiger, round ears with a mane a lion, and pointed ears with short fur a domestic cat. Stripes are not drawn. High `hook` values grow saber-like fangs.
 

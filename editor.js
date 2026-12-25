@@ -80,8 +80,9 @@ function preview(sync=false){
         categories[config.kind]?.typeLabels[config.type]?.[key]??input.dataset.label
     }
     const absent=config.type==='worker' && ((key==='antenna' && !avatar.L.handle) || (key==='neckLength' && value===-1))
+    const names=categories[config.kind]?.forms?.[config.type]?.[key]
     input.nextElementSibling.textContent=absent?'なし':
-      categories[config.kind]?.forms?.[config.type]?.[key]?.[formOf(value)]??value.toFixed(2)
+      names?.[formOf(value,names.length)]??value.toFixed(2)
   }
   $('#params').textContent=JSON.stringify({base:avatar.base,sex:avatar.sex,aged:avatar.aged,final:avatar.p,landmarks:avatar.L},null,2)
   $('#fix').textContent=avatar.corrections.map(([k,a,b])=>k+'  '+a+' → '+b).join('\n')||'補正なし'

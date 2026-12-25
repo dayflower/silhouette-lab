@@ -24,7 +24,7 @@ export const categories={
   },
   beast:{
     subject:'個体',typeLabel:'種族',defaultType:'wolf',
-    types:{wolf:'狼',raptor:'猛禽',dragon:'竜',feline:'猫科',worm:'ワーム'},
+    types:{wolf:'狼',raptor:'猛禽',dragon:'竜',feline:'猫科',worm:'ワーム',whale:'クジラ'},
     tabs:[['beast','種族比較'],['mane','毛並み比較']],
     levels:['控えめ','標準','豊か'],levelKeys:['volume'],
     normalize:type=>type??'wolf',
@@ -35,13 +35,14 @@ export const categories={
       '口元':{length:'口吻の長さ',depth:'口吻の厚さ',hook:'鼻先の下がり',mouth:'口の開き'},
       '耳・角':{crestForm:'耳の型',crestLength:'耳の長さ',angle:'後方への傾き',curve:'反り'},
       '毛並み':{coat:'毛並みの型',volume:'毛量',spike:'毛束の鋭さ',flow:'毛の寝かせ方'},
-      '体格':{neck:'首の太さ',chest:'胸の張り',posture:'頭部の後傾',poseForm:'姿勢の型',girth:'全体の太さ',extent:'全体の長さ',rings:'節の数'}
+      '体格':{neck:'首の太さ',chest:'胸の張り',posture:'頭部の後傾',poseForm:'姿勢の型',girth:'全体の太さ',extent:'全体の長さ',rings:'節の数',pleats:'喉の畝の数',fluke:'尾びれの幅・尾の長さ',tail:'尾の高さ',headForm:'頭の型',pleatForm:'喉の畝の型',flukeForm:'尾びれの型',finForm:'背の型'}
     },
     typeLabels:{
       raptor:{crestForm:'冠羽の型',coat:'羽毛の型',mouth:'嘴の開き',length:'嘴の長さ',depth:'嘴の厚さ',hook:'嘴の曲がり',crestLength:'冠羽の長さ',volume:'羽毛の量',spike:'羽先の鋭さ',flow:'羽の寝かせ方'},
       dragon:{crestForm:'角の型',coat:'背の型',hook:'上顎の牙の長さ',crestLength:'角の長さ',volume:'背棘の大きさ',spike:'背棘の鋭さ',flow:'背棘の寝かせ方'},
       feline:{hook:'牙の長さ'},
-      worm:{brow:'上唇の突き出し',jaw:'口の広がり',length:'頭部の突き出し',depth:'唇の厚さ',hook:'歯の長さ',crestForm:'口器の型',crestLength:'口器の長さ',angle:'口器の開き',coat:'体表の型',volume:'突起の大きさ',spike:'突起の鋭さ',flow:'突起の寝かせ方',neck:'首元の太さ',chest:'根元の太さ',posture:'胴の後傾'}
+      worm:{brow:'上唇の突き出し',jaw:'口の広がり',length:'頭部の突き出し',depth:'唇の厚さ',hook:'歯の長さ',crestForm:'口器の型',crestLength:'口器の長さ',angle:'口器の開き',coat:'体表の型',volume:'突起の大きさ',spike:'突起の鋭さ',flow:'突起の寝かせ方',neck:'首元の太さ',chest:'根元の太さ',posture:'胴の後傾'},
+      whale:{brow:'頭頂の盛り上がり',jaw:'喉袋の膨らみ',length:'口先の長さ',depth:'上顎の厚さ',crestForm:'潮吹きの型',crestLength:'潮吹きの高さ',angle:'潮吹きの傾き',curve:'潮の広がり',coat:'口内の型',volume:'ヒゲ・歯の長さ',spike:'ヒゲ・歯の鋭さ',flow:'ヒゲ・歯の傾き',neck:'尾の付け根の太さ',chest:'腹の膨らみ',posture:'背の盛り上がり'}
     },
     // Names of the shapes selected by the low, middle and high thirds of a control.
     forms:{
@@ -49,13 +50,15 @@ export const categories={
       raptor:{crestForm:['冠羽','角羽','長い飾り羽'],coat:['滑らか','標準','襟巻き']},
       dragon:{crestForm:['後ろ角','巻き角','多角'],coat:['棘','背びれ','たてがみ']},
       feline:{crestForm:['丸耳','尖り耳','伏せ耳'],coat:['短毛','頬毛','たてがみ']},
-      worm:{crestForm:['大顎','触手','花弁顎'],coat:['節板','棘','剛毛'],poseForm:['鎌首','うねり','突き上げ']}
+      worm:{crestForm:['大顎','触手','花弁顎'],coat:['節板','棘','剛毛'],poseForm:['鎌首','うねり','突き上げ']},
+      whale:{crestForm:['なし','二股','噴水','扇'],coat:['なし','ヒゲ板','歯','牙'],headForm:['平たい頭','角張った頭','丸い頭'],pleatForm:['なし','長い畝','短い畝'],flukeForm:['二又','大きな二又','なし'],finForm:['なし','背びれ','こぶ'],poseForm:['尾上げ','尾を伸ばす','仰け反り']}
     },
     typeTitles:{
       raptor:{口元:'嘴','耳・角':'冠羽',毛並み:'羽毛'},
       dragon:{'耳・角':'角',毛並み:'背棘'},
       feline:{口元:'口元・牙','耳・角':'耳'},
-      worm:{'耳・角':'口器',毛並み:'体表'}
+      worm:{'耳・角':'口器',毛並み:'体表'},
+      whale:{'耳・角':'潮吹き',毛並み:'ヒゲ・歯'}
     }
   },
   blade:{

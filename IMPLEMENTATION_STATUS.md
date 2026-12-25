@@ -6,7 +6,7 @@
 2. Gender expression, age progression and correlated local variations.
 3. Procedural hair, facial hair and garment geometry.
 4. Japanese comparison grids, continuous age control, detail editing, diagnostics, recipe import, sharing and transparent SVG export.
-5. Wolf, raptor, dragon, feline and worm silhouettes with shared traits, covered by 20,000 generated cases in `test-beast.mjs`.
+5. Wolf, raptor, dragon, feline, worm and whale silhouettes with shared traits, covered by 24,000 generated cases in `test-beast.mjs`.
 6. Sword, saber, axe and scythe silhouettes with damage, cloth and chains, covered by 16,000 generated cases in `test-blade.mjs`.
 7. Wisp, gale, halo and frost spirits with drifting lights, covered by 16,000 generated cases in `test-spirit.mjs`.
 8. Geometry checks, automated stress tests and browser inspection at each phase.
