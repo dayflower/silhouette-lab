@@ -22,8 +22,10 @@ Measured locally with Node.js 24.19.0 using `node test.mjs`. The counted batch c
 | Path bounds or handle repairs, included above | 105 |
 | Failed | 0 |
 | Failed seeds | None |
-| Generation including validation | 6,937 ms |
-| Mean per character | 0.578 ms |
+| Generation including validation | 7,434 ms |
+| Mean per character | 0.620 ms |
+
+The hood regression checks all 201 slider positions for each of four ages on seed npc-482. Every step moves the garment by less than half a viewBox unit while preserving the body. Separate checks cover drape at full hood size. All passed. Recipes made before this change produce updated garment silhouettes.
 
 The broad adjustment count includes routine clipping of demographic shifts to the normalized range and geometric spacing constraints. One identity can have many corrections. The path repair subset is counted once per person. Timing excludes SVG string construction, independent checks and nearest-neighbor search.
 

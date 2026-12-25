@@ -7,7 +7,7 @@ const fields={
  '鼻・口元':{noseLength:'鼻の長さ',reach:'鼻の突出量',bridge:'鼻背の曲率',tip:'鼻先の角度',lips:'唇の厚さ',muzzle:'口元の突出量'},
  '顎・首':{chinLength:'顎の長さ',chin:'顎の突出量',square:'顎の角張り',sag:'顎下のたるみ',neck:'首の太さ',posture:'姿勢'},
  '髪':{volume:'毛量',hairLength:'髪の長さ',curl:'巻き具合',fringe:'前髪の長さ',flow:'毛流れ',lift:'頭頂の高さ',tie:'結髪',tension:'結束の強さ'},
- '髭・衣服':{density:'髭の密度',beardLength:'髭の長さ',collar:'襟の高さ',hood:'フード'}
+ '髭・衣服':{density:'髭の密度',beardLength:'髭の長さ',collar:'襟の高さ',hood:'フードの大きさ',drape:'フードの垂れ方'}
 }
 const flags={skull:'頭蓋楕円',lines:'基準線',points:'特徴点',names:'名称',controls:'制御点',handles:'ハンドル',outline:'輪郭線',guide:'髪の基準線',layers:'レイヤー色',box:'境界枠'}
 let config,original,avatar,timeout
@@ -91,7 +91,7 @@ function open(c){
     button('#roll',label,()=>{
       for(const key of keys)config.revisions[key]=(config.revisions[key]??0)+1
       const groups=Object.values(fields)
-      const clear={顔:['brow','depth',...Object.keys(groups[1]),'chinLength','chin','square','sag'],髪:Object.keys(groups[3]),髭:['density','beardLength'],衣服:['collar','hood']}
+      const clear={顔:['brow','depth',...Object.keys(groups[1]),'chinLength','chin','square','sag'],髪:Object.keys(groups[3]),髭:['density','beardLength'],衣服:['collar','hood','drape']}
       for(const key of clear[label])delete config.overrides[key]
       sync()
     })

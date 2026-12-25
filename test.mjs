@@ -78,3 +78,25 @@ for(let i=0;i<48;i++){
 const regression=gen({seed:'638588',age:'child',gender:'male'})
 assert.ok(regression.L.tip[1]-regression.L.root[1]>10)
 assert.equal(errors.length,0)
+
+// Check every slider step, including the old switch at 0.38.
+for(const age of Object.keys(ages)){
+  const cfg={seed:'npc-482',age}
+  const reference=gen(cfg)
+  const garment=a=>a.paths.find(path=>path.name==='clothing')
+  let previous
+  for(let i=-100;i<=100;i++){
+    const a=gen({...cfg,overrides:{hood:i/100}})
+    assert.equal(data(a.body),data(reference.body))
+    const outline=flatten(garment(a),12)
+    assert.ok(!crossing(outline))
+    if(previous){
+      const movement=Math.max(...outline.map(([x,y],j)=>
+        Math.hypot(x-previous[j][0],y-previous[j][1])))
+      assert.ok(movement>0 && movement<.5,age+' hood step '+i)
+    }
+    previous=outline
+  }
+  const draped=drape=>data(garment(gen({...cfg,overrides:{hood:1,drape}})))
+  assert.notEqual(draped(-1),draped(1))
+}

@@ -22,6 +22,8 @@ Hair follows an angular interval on the skull. Recession, exposure and volume ch
 
 Facial hair has a maturity and density gate. Local growth values and a common connectivity bias enable four regions near the upper lip, chin, lower jaw and side of the face. Neighboring chin and cheek growth can share a fill. The garment uses neck and shoulder landmarks to set the collar, shoulder padding and a possible folded hood. All layer boundaries are computed at generation time.
 
+The garment maps `hood` continuously from −1 (collar alone) through 0 (a shallow fold) to 1 (a full hood resting on the back). The fold extends along the available shoulder width. A short return curve forms a fabric edge above the shoulder. The separate `drape` value lowers the edge and steepens the fall from the neck. Its influence vanishes at minimum hood size.
+
 ## Validation and output
 
 The generator checks anatomical order, finite control coordinates and viewBox limits. The convex hull property bounds a cubic when its controls and endpoints are in bounds. Each closed path is flattened with 12 intervals per cubic. An ordered sweep compares segments with overlapping vertical ranges for strict crossings. The repair pass shortens the offending handles to the endpoints. A persistently invalid accessory path is discarded and logged. An invalid body raises an error. No substitute character is used.

@@ -132,12 +132,21 @@ export function clothing({L},p){
   a.line([front+4*p.tilt-4,Math.max(y+15,shoulder)])
   a.c([front-11,Math.max(y+17,shoulder+7)],[hem+4,222-5*p.padding],[hem,244])
   a.line([256-hem,244])
-  a.c([253-hem,222],[rear+13,shoulder],[rear,shoulder-8])
-  if(p.hood>.38){
-    a.c([rear+30,shoulder-9+5*p.drape],[rear+31,163],[back-8,166])
-  }else{
-    a.line([rear+3,183-12*p.collar])
-    a.line([back-9,180-10*p.collar])
-  }
+  // Spread the folded hood along the shoulder as its depth increases.
+  const hood=unit(p.hood)
+  const drop=unit(p.drape)
+  const edge=256-hem
+  const reach=Math.max(6,Math.min(36,(edge-rear)*.64))
+  const foldX=rear+hood*reach
+  const foldY=shoulder-8+hood*(6+10*drop)
+  const rimY=183-12*p.collar-hood*(10-5*drop)
+  const rimX=rear+3+hood*4
+  a.c([edge-3,232],[foldX+6,foldY+4],[foldX,foldY])
+  const lipX=foldX+hood*5
+  const lipY=foldY-hood*(5+4*drop)
+  a.c([lipX,foldY-hood],[lipX+hood,lipY+2*hood],[lipX,lipY])
+  a.c([lipX-hood*2,lipY-(lipY-rimY)*.55],
+      [rimX+hood*6,rimY+hood*(4+10*drop)],[rimX,rimY])
+  a.line([back-9,rimY-3])
   return [a]
 }
