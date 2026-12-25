@@ -197,6 +197,7 @@ const neutralTraits=Object.fromEntries(robotKeys.map(key=>[key,0]))
 const chassisOutlines=robotTypes.map(type=>data(gen({kind:'robot',type,overrides:neutralTraits}).body))
 assert.equal(new Set(chassisOutlines).size,robotTypes.length)
 for(const type of robotTypes){
+  const robotKeys=Object.values(groupsForRobot(type)).join(' ').split(' ')
   const recipe={kind:'robot',type,seed:'0034',overrides:{tilt:.33}}
   const robot=gen(recipe)
   assert.equal(robot.p.tilt,.33)

@@ -1,10 +1,13 @@
 import {stream} from './engine/common/random.js'
-import {$,view,types,genders,labels,options,read,setView} from './view.js'
+import {$,view,genders,labels,options,read,setView} from './view.js'
 import {generateAvatar,renderAvatar} from './engine/index.js'
 import {ages} from './engine/model.js'
 import {editor} from './editor.js'
+import {categories} from './categories.js'
 const icons={
  robot:'M5 7h14v13H5z M12 7V3 M10 3h4 M2 12v4 M22 12v4 M9 12v2 M15 12v2',
+ beast:'M4 3l5 4h6l5-4v9l-5 9H9l-5-9z M9 12h.6 M14.5 12h.6 M10.5 17h3',
+ mane:'M5 21C5 12 8 6 12 3c4 3 7 9 7 18 M9 21c0-5 1-8 3-11 2 3 3 6 3 11',
  armor:'M12 2L3 6v5q0 7 9 11 9-4 9-11V6z M12 3v18',
  grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  age:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
@@ -68,7 +71,7 @@ function group(title,cols){
 function card(grid,i,recipe,caption){
   const {gender,age,type}=recipe
   const config={seed:seed(i),revisions:{},overrides:{},...recipe}
-  const title=type?[types[type],page===2?caption:null,config.seed].filter(Boolean).join(' · '):[genders[gender],labels[age]??age+'歳',config.seed].join(' · ')
+  const title=type?[categories[kind].types[type],page===2?caption:null,config.seed].filter(Boolean).join(' · '):[genders[gender],labels[age]??age+'歳',config.seed].join(' · ')
   const el=document.createElement('article')
   el.innerHTML=`<button class="portrait" title="${title}" aria-label="${title}">${renderAvatar(generateAvatar(config),view)}</button><footer><span>${caption??config.seed}</span><button class="reroll" title="個別に再生成">${icon('refresh')}</button></footer>`
   el.querySelector('.portrait').onclick=()=>{selections[kind]=config;switchPage(3)}
@@ -95,7 +98,8 @@ function rows(){
     }else for(const gender in genders)card(grid,i,{gender,age:compareAge},genders[gender])
   }
 }
-function robots(){
+function typed(){
+  const {types,levels,levelKeys}=categories[kind]
   const keys=Object.keys(types)
   if(page===0){
     let i=0
@@ -112,9 +116,9 @@ function robots(){
     }else{
       const type=keys[i%keys.length]
       const grid=group(seed(i)+' <span>/</span> '+types[type],3)
-      for(const [n,caption] of ['軽装','標準','重装'].entries()){
+      for(const [n,caption] of levels.entries()){
         const level=n-1
-        card(grid,i,{kind,type,overrides:{plating:level,shoulders:level}},caption)
+        card(grid,i,{kind,type,overrides:Object.fromEntries(levelKeys.map(key=>[key,level]))},caption)
       }
     }
   }
@@ -128,10 +132,10 @@ function draw(){
   content.replaceChildren()
   extra.replaceChildren()
   if(page===3){
-    const defaults=kind==='robot'?{kind,type:'worker'}:{gender:'neutral',age:'adult'}
+    const defaults=categories[kind]?{kind,type:categories[kind].defaultType}:{gender:'neutral',age:'adult'}
     const selected=selections[kind]??={seed:seed(0),...defaults,overrides:{},revisions:{}}
     editor.open(selected,loadRecipe)
-  }else if(kind==='robot')robots()
+  }else if(categories[kind])typed()
   else if(page) compare()
   else{
     let i=0
@@ -144,16 +148,15 @@ function draw(){
 }
 function switchPage(i){
   page=i
-  const robot=kind==='robot'
+  const category=categories[kind]
+  const captions=category?.tabs??[['age','加齢比較'],['gender','性別比較']]
   $('#kind').value=kind
-  $('#robotLayers').hidden=!robot
-  $('#humanLayers').hidden=robot
-  tabs[1].innerHTML=robot?icon('robot')+'用途比較':icon('age')+'加齢比較'
-  tabs[2].innerHTML=robot?icon('armor')+'装甲比較':icon('gender')+'性別比較'
+  document.querySelectorAll('[data-layers]').forEach(el=>el.hidden=el.dataset.layers!==kind)
+  captions.forEach(([name,label],j)=>tabs[j+1].innerHTML=icon(name)+label)
   tabs.forEach((b,j)=>b.classList.toggle('active',i===j))
   $('h1').textContent=tabs[i].textContent
   $('#batch').hidden=$('#count').hidden=$('#sizes').hidden=i===3
-  $('#count').textContent=(i?9:96)+(robot?'体':'人')
+  $('#count').textContent=(i?9:96)+(category?'体':'人')
   draw()
   window.scrollTo(0,0)
 }

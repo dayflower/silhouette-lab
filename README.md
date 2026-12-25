@@ -6,11 +6,11 @@ A standalone Japanese profile editor and a portable, dependency-free SVG generat
 python3 -m http.server 8173 --bind 127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs`. No installation or build step is required.
+Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs` and `node test-beast.mjs`. They are independent and can run at the same time. No installation or build step is required.
 
 ## Using the app
 
-- Select 人間 (human) or ロボット (robot) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine.
+- Select 人間 (human), ロボット (robot) or 獣 (beast) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show three species for each seed or three coat volumes for the same animal.
 - Enter a master seed and submit to derive 96 portrait seeds. Submitting the unchanged seed picks a new master. The dice button also randomizes it. The small circular arrow rerolls one identity, including its variants in comparison rows.
 - Open a card to edit it. The editor works on a separate copy of the selection. For humans, use the age and gender controls to compare a specific identity. The comparison tabs use the first nine seed slots. Horizontal scrolling preserves the comparison order on narrow displays.
 - Changes are local to the page. Save JSON or copy a share URL before selecting another portrait. The URL fragment stores generation and rendering settings. Recipients need access to the same application version at the URL's origin.
@@ -90,9 +90,44 @@ For workers, `rounding` blends a box-shaped head (−1) into a dome (1). The sen
 
 Use `showVisor`, `showSensors` and `showArmor` to hide optional parts. The structural neck and shoulders remain visible. Robot results include `base`, `p`, `L`, `body`, `paths` and `corrections`. Skull, facial reference lines and hair guides apply only to humans.
 
+### Beasts
+
+Select `beast` to use the [beast generator](engine/beast.js). The types are `wolf` (default), `raptor` and `dragon`.
+
+```js
+const beast = generateAvatar({
+  kind: 'beast',
+  type: 'dragon',
+  seed: '0034',
+  revisions: { crest: 1 },
+  overrides: { crestLength: 0.8, posture: -0.4 }
+})
+const beastSvg = renderAvatar(beast, { showMane: false })
+```
+
+All types share the same parameters and seeded values, which each outline interprets in its own way. Overrides set absolute values from −1 to 1.
+
+| Revision | Parameters | Wolf | Raptor | Dragon |
+| --- | --- | --- | --- | --- |
+| `head` | size, brow, jaw, pitch | head | head | head |
+| `muzzle` | length, depth, hook, mouth | muzzle | beak | snout and fang |
+| `crest` | crestLength, angle, curve, crestForm | ears | crest feathers | horns |
+| `mane` | volume, spike, flow, coat | fur | feathers | dorsal spines |
+| `frame` | neck, chest, posture | neck and chest | neck and chest | neck and chest |
+
+`crestForm` and `coat` select distinct shapes. Values below −1/3, up to 1/3 and above 1/3 choose the first, second and third form.
+
+| Type | `crestForm` | `coat` |
+| --- | --- | --- |
+| Wolf | upright, pinned, large ears | short, regular, heavy fur |
+| Raptor | swept crest, ear tufts, long plumes | sleek, regular, collar |
+| Dragon | swept, ram, multiple horns | spines, fin, mane |
+
+Use `showCrest` and `showMane` to hide the optional parts. Results have the same fields as robots.
+
 ## Inspection
 
-Both generators use [shared modules](engine/common/) for seeded sampling, cubic paths, geometry checks, debug overlays and SVG rendering. The following anatomy stages apply to humans.
+All generators use [shared modules](engine/common/) for seeded sampling, cubic paths, geometry checks, debug overlays and SVG rendering. The following anatomy stages apply to humans.
 
 - `identity(seed, revisions)`, `adjust(base, gender, age)` and `constrain(aged, overrides)` are exported by [model.js](engine/model.js).
 - `anatomy(p, corrections)` in [shape.js](engine/shape.js) builds landmarks, skull and body. [layers.js](engine/layers.js) builds the other paths.

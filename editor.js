@@ -1,17 +1,10 @@
 import {generateAvatar,renderAvatar} from './engine/index.js'
 import {ages} from './engine/model.js'
 import {canTie} from './engine/layers.js'
-import {$,options,types,genders,view,setView} from './view.js'
+import {$,options,genders,view,setView} from './view.js'
+import {categories} from './categories.js'
+import {formOf} from './engine/beast.js'
 
-import {groupsForRobot,robotType} from './engine/robot.js'
-
-const robotFields={
- '頭部':{width:'頭部の幅',height:'頭部の高さ',slope:'額の傾斜',rounding:'角の丸み',jaw:'顎の突出量'},
- 'バイザー':{reach:'突出量',thickness:'厚さ',tilt:'先端の下がり'},
- 'センサー':{antenna:'アンテナの長さ',angle:'後方への張り出し',spacing:'フィンの間隔',pack:'後部ユニットの幅'},
- '装甲':{neckLength:'首の長さ',neck:'首の太さ',shoulders:'肩幅',plating:'肩装甲の高さ'}
-}
-const workerLabels={rounding:'頭部の丸み',antenna:'持ち手の高さ',angle:'持ち手の位置',spacing:'持ち手の幅'}
 const humanFields={
  '頭部・骨格':{aspect:'頭蓋の縦横比',length:'面長度',strength:'骨格の強さ',flesh:'肉付き',round:'顔の丸み',slope:'額の傾斜',brow:'眉弓の突出量',depth:'目元の深さ'},
  '鼻・口元':{noseLength:'鼻の長さ',reach:'鼻の突出量',bridge:'鼻背の曲率',tip:'鼻先の角度',lips:'唇の厚さ',muzzle:'口元の突出量'},
@@ -44,21 +37,22 @@ async function copy(text){
 const validValue=(key,value)=>Number.isFinite(value)||(key==='tie' && typeof value==='boolean')
 function parse({seed,kind='human',type,gender,age,revisions={},overrides={},view:v={}}){
   if(typeof seed!=='string'||!seed.length||!v||!/^#[0-9a-f]{6}$/i.test(v.color??'#303238'))throw Error()
-  if(kind==='robot'){
-    type=robotType(type)
-    if(!Object.hasOwn(types,type))throw Error()
+  const category=Object.hasOwn(categories,kind)?categories[kind]:undefined
+  if(category){
+    type=category.normalize(type)
+    if(!Object.hasOwn(category.types,type))throw Error()
   }else if(kind!=='human'||!Object.hasOwn(genders,gender)||!(Object.hasOwn(ages,age)||Number.isFinite(age)))throw Error()
   for(const obj of [revisions,overrides]){
     if(!obj||typeof obj!=='object'||Array.isArray(obj)||!Object.entries(obj).every(([k,v])=>obj===overrides?validValue(k,v):Number.isFinite(v)))throw Error()
   }
-  const result=kind==='robot'?{kind,type,seed,revisions,overrides}:{seed,gender,age,revisions,overrides}
+  const result=category?{kind,type,seed,revisions,overrides}:{seed,gender,age,revisions,overrides}
   generateAvatar(result)
   return result
 }
 function preview(sync=false){
   avatar=generateAvatar(config)
   $('#large').innerHTML=renderAvatar(avatar,{...view,debug})
-  const available=avatar.kind!=='robot' && canTie(avatar.p)
+  const available=!categories[avatar.kind] && canTie(avatar.p)
   const tied=available && avatar.p.tie
   if($('#tieHint'))$('#tieHint').textContent=!available?'毛量と髪の長さを増やすと結べます。':
     tied?'結髪位置は左ほど高く、右ほど低くなります。':''
@@ -76,28 +70,30 @@ function preview(sync=false){
         input.parentElement.hidden=!worker
         if(!worker)continue
       }
-      if(sync && Object.hasOwn(workerLabels,key)){
-        input.parentElement.firstChild.textContent=worker?workerLabels[key]:input.dataset.label
-      }
       if(key==='antenna')$('#handleHint').hidden=!worker
       if(key==='angle'||key==='spacing')input.disabled=worker && !avatar.L.handle
     }
     const value=avatar.p[key]
-    if(sync)input.value=value
+    if(sync){
+      input.value=value
+      input.parentElement.firstChild.textContent=
+        categories[config.kind]?.typeLabels[config.type]?.[key]??input.dataset.label
+    }
     const absent=config.type==='worker' && ((key==='antenna' && !avatar.L.handle) || (key==='neckLength' && value===-1))
-    input.nextElementSibling.textContent=absent?'なし':value.toFixed(2)
+    input.nextElementSibling.textContent=absent?'なし':
+      categories[config.kind]?.forms?.[config.type]?.[key]?.[formOf(value)]??value.toFixed(2)
   }
   $('#params').textContent=JSON.stringify({base:avatar.base,sex:avatar.sex,aged:avatar.aged,final:avatar.p,landmarks:avatar.L},null,2)
   $('#fix').textContent=avatar.corrections.map(([k,a,b])=>k+'  '+a+' → '+b).join('\n')||'補正なし'
 }
 function sync(){
   $('#person').value=config.seed
-  if(config.kind==='robot'){
+  const category=categories[config.kind]
+  if(category){
     $('#type').value=config.type
-    $('[data-param="neckLength"]').closest('details').querySelector('summary').textContent=
-      config.type==='worker'?'首・装甲':'装甲'
-    $('[data-param="antenna"]').closest('details').querySelector('summary').textContent=
-      config.type==='worker'?'センサー・持ち手':'センサー'
+    const titles=category.typeTitles[config.type]
+    for(const el of document.querySelectorAll('[data-title]'))
+      el.textContent=titles?.[el.dataset.title]??el.dataset.title
   }
   else{
     $('#gender').value=config.gender
@@ -113,25 +109,25 @@ function control([key,label]){
   return `<label>${label}<input type="range" min="-1" max="1" step=".01" data-param="${key}" data-label="${label}"><output></output></label>${hint}`
 }
 function open(c,loadRecipe){
-  const robot=c.kind==='robot'
-  const fields=robot?robotFields:humanFields
+  const category=categories[c.kind]
+  const fields=category?.fields??humanFields
   config=c
   original=structuredClone(c)
-  const settings=robot?
-    `<label>用途<select id="type">${options(types,c.type)}</select></label>`:
+  const settings=category?
+    `<label>${category.typeLabel}<select id="type">${options(category.types,c.type)}</select></label>`:
     `<select aria-label="性別" id="gender">${options(genders,c.gender)}</select>
     <label>年齢<input id="age" type="range" min="4" max="95"></label><output id="years"></output>`
-  $('#extra').innerHTML=`<div class="row"><label>${robot?'機体':'人物'}シード<input class="field" id="person" size="14"></label>
+  $('#extra').innerHTML=`<div class="row"><label>${category?.subject??'人物'}シード<input class="field" id="person" size="14"></label>
     ${settings}<button id="reset">リセット</button></div>`
   $('#content').innerHTML=`<div class="editor"><div class="preview"><div id="large"></div>
     <div class="row actions" id="roll">再生成</div><div class="row actions" id="exports"></div>
     <input hidden type="file" id="file" accept=".json"></div>
     <div class="sliders"><details open><summary>デバッグ表示</summary><div class="row actions" id="flags"></div></details>
-    ${Object.entries(fields).map(([title,group],i)=>`<details ${i===0?'open':''}><summary>${title}</summary>${Object.entries(group).map(control).join('')}</details>`).join('')}
+    ${Object.entries(fields).map(([title,group],i)=>`<details ${i===0?'open':''}><summary data-title="${title}">${title}</summary>${Object.entries(group).map(control).join('')}</details>`).join('')}
     <details><summary>形態パラメータ・特徴点</summary><pre id="params"></pre></details>
     <details><summary>制約による補正</summary><pre id="fix"></pre></details></div></div>`
   for(const [key,label] of Object.entries(flags)){
-    if(robot && ['skull','lines','guide'].includes(key))continue
+    if(category && ['skull','lines','guide'].includes(key))continue
     const el=document.createElement('label')
     el.innerHTML='<input type="checkbox">'+label
     el.firstChild.checked=!!debug[key]
@@ -145,17 +141,18 @@ function open(c,loadRecipe){
     $(parent).append(b)
     return b
   }
-  const rolls=robot?{頭部:['head'],バイザー:['visor'],センサー:['sensors'],装甲:['armor']}:
+  const rolls=category?Object.fromEntries(Object.entries(category.rolls).map(([label,key])=>[label,[key]])):
     {顔:['face','nose','mouth','jaw'],髪:['hair'],髭:['facialHair'],衣服:['clothing']}
   const groups=Object.values(humanFields)
   const clear={顔:['brow','depth',...Object.keys(groups[1]),'chinLength','chin','square','sag'],髪:Object.keys(groups[3]),髭:['density','beardLength'],衣服:['collar','hood','drape']}
   for(const [label,keys] of Object.entries(rolls)){
-    button('#roll',label,()=>{
+    const rollButton=button('#roll',label,()=>{
       for(const key of keys)config.revisions[key]=(config.revisions[key]??0)+1
-      const resetKeys=robot?groupsForRobot(config.type)[keys[0]].split(' '):clear[label]
+      const resetKeys=category?category.groupsFor(config.type)[keys[0]].split(' '):clear[label]
       for(const key of resetKeys)delete config.overrides[key]
       sync()
     })
+    if(category)rollButton.innerHTML=`<span data-title="${label}">${label}</span>`
   }
   button('#exports','SVG 保存',()=>save(renderAvatar(avatar,view),'svg','image/svg+xml')).className='primary'
   button('#exports','SVG コピー',()=>copy(renderAvatar(avatar,view)))
@@ -183,7 +180,7 @@ function open(c,loadRecipe){
   }
   $('#reset').onclick=()=>{Object.assign(config,structuredClone(original));sync()}
   $('#person').onchange=e=>{config.seed=e.target.value.trim()||config.seed;sync()}
-  if(robot)$('#type').onchange=e=>{config.type=e.target.value;sync()}
+  if(category)$('#type').onchange=e=>{config.type=e.target.value;sync()}
   else{
     $('#gender').onchange=e=>{config.gender=e.target.value;sync()}
     $('#age').oninput=e=>{config.age=+e.target.value;sync()}
