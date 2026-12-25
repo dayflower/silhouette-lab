@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import {generateAvatar as gen,renderAvatar as svg} from './engine/index.js'
+import {identity,ages,stream} from './engine/model.js'
+import {flatten,crossing} from './engine/check.js'
+import {data} from './engine/shape.js'
+
+const genders=['male','neutral','female']
+const keys=Object.keys(identity(0))
+const errors=[], fixes={}, samples=[], combos=new Set()
+let geometric=0, corrected=0, ms=0, success=0
+function vector(points){
+  const [x,y]=points[0], h=points.at(-1)[1]-y
+  return points.flatMap(([a,b])=>[(a-x)/h,(b-y)/h])
+}
+function test(config,regular){
+  const t=performance.now(), a=gen(config)
+  ms+=performance.now()-t
+  const out=svg(a)
+  assert.match(out,/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 256 256"><g fill="#292d34" transform="translate\(0 0\)">(<path d="M[\d. ]+(C[\d. ]+)+Z"\/>)+<\/g><\/svg>$/)
+  assert.ok(a.paths.some(p=>p.name==='clothing'))
+  assert.equal(a.paths[0].name,'body')
+  assert.deepEqual(a.body.start,a.body.segments.at(-1)[2])
+  for(const path of a.paths){
+    for(const xy of path.segments.flat())assert.ok(xy.every(n=>n>=0&&n<=256))
+    assert.ok(!crossing(flatten(path,12)),path.name+' intersection')
+    if(config.age==='child')assert.notEqual(path.name,'facialHair')
+  }
+  if(a.corrections.length) corrected++
+  if(a.corrections.some(([k])=>k.includes(' ')))geometric++
+  for(const [k] of a.corrections)fixes[k]=(fixes[k]??0)+1
+  success++
+  if(regular){
+    const all=Object.values(a.L)
+    samples.push([vector([...all, ...flatten(a.body,3).slice(1,-2),a.L.shoulder]),vector(all.slice(1,14))])
+    combos.add(config.gender+config.age)
+  }
+}
+for(let i=0;i<12000;i++){
+  const seed='npc-'+i, gender=genders[i%3], age=Object.keys(ages)[i%4]
+  const r=stream(seed,'stress')
+  const overrides=i<10800?{}:Object.fromEntries(keys.map(k=>[k,i<10812?-1:i<10824?1:r()<.5?-1:1]))
+  try{test({seed,gender,age,overrides},i<10800)}
+  catch(e){errors.push([seed,e.message.slice(0,60)])}
+}
+console.log({success,corrected,geometric,fixes,ms,failures:errors.length,seeds:errors})
+assert.equal(combos.size,12)
+for(const index of [0,1]){
+  const vectors=samples.map(s=>s[index])
+  const duplicate=vectors.length-new Set(vectors.map(v=>v.map(n=>n.toFixed(3)).join(','))).size
+  const distances=vectors.slice(0,1000).map((a,i)=>{
+    let min=Infinity
+    for(let j=0;j<vectors.length;j++){
+      if(i===j)continue
+      let sum=0
+      const b=vectors[j]
+      for(let k=0;k<a.length&&sum<min;k++)sum+=(a[k]-b[k])**2
+      min=Math.min(min,sum)
+    }
+    return Math.sqrt(min/a.length)
+  }).sort((a,b)=>a-b)
+  console.log({index,duplicate,min:distances[0],median:distances[500],belowHalfPercent:distances.filter(d=>d<.005).length,near:distances.filter(d=>d<.01).length})
+  assert.ok(duplicate===0&&distances[500]>.005)
+}
+for(let i=0;i<48;i++){
+  const cfg={seed:'試験'+i,age:4+i*1.9,gender:genders[i%3],overrides:{reach:.3},revisions:{nose:3}}
+  const a=gen(cfg)
+  assert.equal(svg(a),svg(gen(JSON.parse(JSON.stringify(cfg)))))
+  assert.equal(svg(a),svg(JSON.parse(JSON.stringify(a))))
+  assert.deepEqual(a.base,gen({...cfg,age:'child',gender:'female'}).base)
+  const hair=b=>b.paths.filter(s=>s.name==='hair').map(data)
+  for(const key of ['hair','facialHair','clothing']){
+    const b=gen({...cfg,revisions:{...cfg.revisions,[key]:2}})
+    assert.equal(data(a.body),data(b.body))
+    if(key!=='hair')assert.deepEqual(hair(a),hair(b))
+  }
+  assert.equal(svg(a,{showHair:false,showClothing:false,showFacialHair:false}).match(/<path/g).length,1)
+}
+const regression=gen({seed:'638588',age:'child',gender:'male'})
+assert.ok(regression.L.tip[1]-regression.L.root[1]>10)
+assert.equal(errors.length,0)

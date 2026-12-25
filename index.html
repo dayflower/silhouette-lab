@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silhouette Lab · 横顔アバター生成器</title>
+<link rel="stylesheet" href="./style.css">
+<header><div class="wrap">
+<div class="brand"><span id="logo"></span>Silhouette Lab</div>
+<nav>
+<button data-icon="grid">一覧比較</button>
+<button data-icon="age">加齢比較</button>
+<button data-icon="gender">性別比較</button>
+<button data-icon="edit">詳細編集</button>
+</nav>
+</div></header>
+<main class="wrap">
+<div class="row heading"><h1></h1><span id="count"></span>
+<form id="batch">
+<label for="master">マスターシード</label>
+<div class="field"><input id="master" value="482" required maxlength="80"><button type="button" id="dice" title="ランダムシード" data-icon="dice"></button></div>
+<button class="primary" data-icon="refresh">全員を再生成</button></form></div>
+<section id="tools" class="row">
+<div class="row switches">
+<label><input type="checkbox" checked id="showHair">髪</label>
+<label><input type="checkbox" checked id="showFacialHair">髭</label>
+<label><input type="checkbox" checked id="showClothing">衣服</label>
+</div>
+<button id="flip" data-icon="flip" aria-pressed="false">左右反転</button>
+<div class="row colors">
+<label><input type="color" value="#303238" id="color">シルエット</label>
+<label><input type="color" value="#ffffff" id="bg">背景</label></div>
+<div id="sizes" class="row"><span>表示サイズ</span><div class="segments"></div></div>
+</section>
+<div id="extra"></div>
+<div id="content"></div>
+</main>
+<div role="status" hidden></div>
+<script type="module" src="./ui.js"></script>
+</html>

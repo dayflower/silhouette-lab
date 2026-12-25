@@ -1,0 +1,29 @@
+# Generation design
+
+## Identity and development
+
+The generator hashes the string seed, purpose and revision with a 32-bit FNV-style accumulator. Each stream advances a Mulberry32 state independently. The sum of two independent uniform draws minus one produces a symmetric triangular distribution. Fields remain stable when another stream changes. Adding fields within one group can affect later draws in that group.
+
+The identity contains general morphology, local residuals, expression biases, aging rates and grooming traits. Three independent biases affect the upper face, jaw and frame. Masculine and feminine settings shift their means, while neutral uses the signed biases directly. Immaturity attenuates these effects. The model uses stylized artistic assumptions and has no clinical or demographic calibration.
+
+Representative ages are 7, 21, 42 and 78. Piecewise linear weights model childhood, youth and late adulthood with person-specific timing. Growth changes the relative positions of the brow, nose and chin. Youth reduces soft tissue. Late adulthood moves the head forward, changes the angle of the nose, recedes the mouth and adds submental fullness. Hair loss varies with the identity. Age never enters a random stream key. The same signed residual therefore persists as anatomy develops. Override values replace adjusted fields before clamping.
+
+## Profile construction
+
+The left-facing coordinate system has positive y downward. An ellipse defines the skull frame. Posture moves its center relative to the shoulders. Size and aspect affect its radii, while projection shifts the facial plane. Related traits contribute to multiple regions, including strength at the brow, chin, neck and shoulders.
+
+The outline starts at the crown, descends the forehead to the nasal root, follows the nose and lips to the chin, crosses the underside of the jaw and runs down the neck. The chest and shoulder form a horizontal crop at y = 244. The back, nape and occiput return to the crown. Cubic handles provide horizontal tangents at the crown and underside of the chin, vertical tangents at facial extrema and a shared tangent across the nasal bridge. Additional landmarks such as the glabella and orbit are sampled on the resulting curves.
+
+Nose projection and length are separate. Bridge displacement is limited by the available horizontal run, and its tangent scales with root-to-tip height. The tip controls its own descent and radius. Lip balance offsets both thickness and depth. Chin depth depends on the mouth plane and mandible. Jaw pitch, softness and age move the transition to the throat. Minimum spacings guard short faces and thick necks.
+
+## Additional boundaries
+
+Hair follows an angular interval on the skull. Recession, exposure and volume change the start of that interval. A varying radial envelope supports a series of cubic lobes. Directed tufts extend along local tangents according to lift, grooming and curl. Frontal locks descend according to flow and fringe length. Longer locks use paired tapered edges along a sinusoidal centerline with matched derivatives. Sufficient length and a positive binding tendency gather the hair around a point on the rear skull. Tension controls whether free lengths descend from this mass. Very low volume removes hair.
+
+Facial hair has a maturity and density gate. Local growth values and a common connectivity bias enable four regions near the upper lip, chin, lower jaw and side of the face. Neighboring chin and cheek growth can share a fill. The garment uses neck and shoulder landmarks to set the collar, shoulder padding and a possible folded hood. All layer boundaries are computed at generation time.
+
+## Validation and output
+
+The generator checks anatomical order, finite control coordinates and viewBox limits. The convex hull property bounds a cubic when its controls and endpoints are in bounds. Each closed path is flattened with 12 intervals per cubic. An ordered sweep compares segments with overlapping vertical ranges for strict crossings. The repair pass shortens the offending handles to the endpoints. A persistently invalid accessory path is discarded and logged. An invalid body raises an error. No substitute character is used.
+
+A sampled point of each accessory must lie within the body or a previously accepted path of its own layer. Different paths intentionally overlap. The exported SVG uses separate closed paths, a common fill and an optional horizontal reflection. This preserves editable geometry and avoids polygon union dependencies. Numerical serialization rounds coordinates to three decimal places. Debug overlays are generated separately from the same geometry.

@@ -1,0 +1,132 @@
+import {$,view,genders,labels,options,read,setView} from './view.js'
+import {generateAvatar,renderAvatar} from './engine/index.js'
+import {stream,ages} from './engine/model.js'
+import {editor} from './editor.js'
+const icons={
+ grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ age:'M3 11a9 9 0 1 1 2 7 M3 5v6h6 M12 7v5l4 2',
+ gender:'M12 9a5 5 0 1 1-10 0a5 5 0 1 1 10 0 M7 14v7 M4 18h6 M12 8a5 5 0 1 1 1 7 M18 6l4-4m-5 0h5v5',
+ edit:'M14 5l5 5M4 15L17 2l5 5L9 20l-6 1z',
+ dice:'M3 5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2z M7 7h.6M16.5 7h.6M12 12h.6M7 17h.6M16.5 17h.6',
+ refresh:'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
+ flip:'M12 2v20M8 5L2 18h6zM16 5l6 13h-6z'
+}
+const icon=k=>`<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
+$('#logo').innerHTML=renderAvatar(generateAvatar({seed:1,gender:'female'}),{showClothing:false})
+const tabs=[...document.querySelectorAll('nav button')]
+let page=0,master=$('#master').value,size=128,selected,compareAge='adult',live=42
+const seeds=new Map()
+const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]%1000000
+const num=n=>String(n).padStart(6,'0')
+const seed=i=>seeds.get(i)??num(Math.floor(stream(master,'slot',i)()*1000000))
+const content=$('#content'),extra=$('#extra')
+const sizes=[32,64,128,256]
+for(const s of sizes){
+  const b=document.createElement('button')
+  b.textContent=s+'px'
+  b.onclick=()=>{size=s;layout()}
+  $('.segments').append(b)
+}
+function layout(){
+  document.documentElement.style.setProperty('--size',size+'px')
+  document.querySelectorAll('.segments button').forEach((b,i)=>b.classList.toggle('active',sizes[i]===size))
+  const width=content.clientWidth
+  const cols=Math.min(8,Math.max(1,Math.floor((width+13)/Math.max(116,size+15))))
+  content.style.setProperty('--cols',cols>=8?8:cols>=4?4:cols>=2?2:1)
+}
+window.addEventListener('resize',layout)
+function update(){read(); if(page===3) editor.preview(); else draw()}
+$('#tools').oninput=update
+$('#flip').onclick=()=>{
+  view.direction=view.direction==='left'?'right':'left'
+  setView({...view,bg:$('#bg').value})
+  update()
+}
+$('#dice').onclick=()=>{$('#master').value=num(random());$('#batch').requestSubmit()}
+$('#batch').onsubmit=e=>{
+  e.preventDefault()
+  const value=$('#master').value
+  master=value===master?num(random()):value
+  $('#master').value=master
+  seeds.clear()
+  draw()
+}
+function group(title,cols){
+  const h=document.createElement('h2'),grid=document.createElement('div')
+  h.innerHTML=title
+  grid.className='grid'
+  if(cols){grid.classList.add('compare');grid.style.setProperty('--cols',cols)}
+  content.append(h,grid)
+  return grid
+}
+function card(grid,i,gender,age,caption){
+  const config={seed:seed(i),age,gender,revisions:{},overrides:{}}
+  const title=[genders[gender],labels[age]??age+'歳',config.seed].join(' · ')
+  const el=document.createElement('article')
+  el.innerHTML=`<button class="portrait" title="${title}" aria-label="${title}">${renderAvatar(generateAvatar(config),view)}</button><footer><span>${caption??config.seed}</span><button class="reroll" title="この人物を再生成">${icon('refresh')}</button></footer>`
+  el.querySelector('.portrait').onclick=()=>{selected=config;switchPage(3)}
+  el.querySelector('.reroll').onclick=()=>{seeds.set(i,num(random()));draw()}
+  grid.append(el)
+}
+function compare(){
+  extra.innerHTML=page===1?'<div class="row"><label>連続年齢 <input type="range" min="4" max="95" value="'+live+'"></label><output>'+live+'歳</output></div>':'<div class="row"><label>年齢 <select>'+options(labels,compareAge)+'</select></label></div>'
+  extra.querySelector('input,select').oninput=e=>{
+    if(page===1){live=+e.target.value;$('#extra output').textContent=live+'歳'}
+    else compareAge=e.target.value
+    rows()
+  }
+  rows()
+}
+function rows(){
+  content.replaceChildren()
+  for(let i=0;i<9;i++){
+    const g=Object.keys(genders)[i%3]
+    const grid=group(seed(i)+' <span>/</span> '+(page===1?genders[g]:labels[compareAge]),page===1?5:3)
+    if(page===1){
+      for(const age in ages)card(grid,i,g,age,labels[age])
+      card(grid,i,g,live,live+'歳')
+    }else for(const gender in genders)card(grid,i,gender,compareAge,genders[gender])
+  }
+}
+function draw(){
+  content.replaceChildren()
+  extra.replaceChildren()
+  if(page===3){
+    selected??={seed:seed(0),gender:'neutral',age:'adult',overrides:{},revisions:{}}
+    editor.open(selected)
+  }else if(page) compare()
+  else{
+    let i=0
+    for(const gender in genders)for(const age in labels){
+      const grid=group(genders[gender]+' <span>/</span> '+labels[age])
+      for(let n=0;n<8;n++)card(grid,i++,gender,age)
+    }
+  }
+  layout()
+}
+function switchPage(i){
+  page=i
+  tabs.forEach((b,j)=>b.classList.toggle('active',i===j))
+  $('h1').textContent=tabs[i].textContent
+  $('#batch').hidden=$('#count').hidden=$('#sizes').hidden=i===3
+  $('#count').textContent=i?'9人':'96人'
+  draw()
+  window.scrollTo(0,0)
+}
+tabs.forEach((b,i)=>b.onclick=()=>switchPage(i))
+read()
+function restore(){
+  try{
+    if(location.hash){
+      const file=JSON.parse(decodeURIComponent(location.hash.slice(1)))
+      selected=editor.parse(file)
+      setView(file.view)
+      switchPage(3)
+      return
+    }
+  }catch{alert('共有データを読み込めませんでした')}
+  switchPage(0)
+}
+window.onhashchange=restore
+restore()
