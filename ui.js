@@ -107,9 +107,10 @@ function typed(){
   const keys=Object.keys(types)
   if(page===0){
     let i=0
-    for(const type in types){
+    for(const [k,type] of keys.entries()){
       const grid=group(types[type])
-      for(let n=0;n<96/keys.length;n++)card(grid,i++,{kind,type})
+      // Share the 96 seeds as evenly as the number of types allows.
+      while(i<Math.round(96*(k+1)/keys.length))card(grid,i++,{kind,type})
     }
     return
   }

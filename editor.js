@@ -63,13 +63,12 @@ function preview(sync=false){
       input.checked=tied
       continue
     }
+    // Some types have controls of their own.
+    input.parentElement.hidden=!(key in avatar.p)
+    if(input.parentElement.hidden)continue
     if(['tieY','gather','tension'].includes(key))input.disabled=!tied
     if(config.kind==='robot'){
       const worker=config.type==='worker'
-      if(key==='neckLength'){
-        input.parentElement.hidden=!worker
-        if(!worker)continue
-      }
       if(key==='antenna')$('#handleHint').hidden=!worker
       if(key==='angle'||key==='spacing')input.disabled=worker && !avatar.L.handle
     }
