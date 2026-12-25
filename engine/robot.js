@@ -9,12 +9,13 @@ export const robotGroups={
   armor:'neck shoulders plating'
 }
 const workerGroups={...robotGroups,armor:robotGroups.armor+' neckLength'}
-export const groupsForRobot=type=>type==='worker'?workerGroups:robotGroups
+const scoutGroups={...robotGroups,head:robotGroups.head+' pitch',armor:robotGroups.armor+' bend hingeHeight joint'}
+export const groupsForRobot=type=>type==='worker'?workerGroups:type==='scout'?scoutGroups:robotGroups
 
 const profiles={
   worker:{width:.55,slope:-.7,antenna:.15,jaw:.7,thickness:.6,neck:.65,pack:.55},
   combat:{slope:.72,rounding:-.48,tilt:.7,plating:.8,shoulders:.68,neck:.52},
-  scout:{width:-.42,height:-.75,reach:.78,thickness:-.52,neck:-.64,antenna:.72,shoulders:-.66}
+  scout:{reach:.25,neck:-.35,antenna:.25,shoulders:-.25}
 }
 export const robotTypes=Object.keys(profiles)
 
@@ -114,28 +115,39 @@ function combat(p){
 }
 
 function scout(p){
-  const f=88-9*p.width,b=173+11*p.width,t=56-9*p.height
-  const bottom=130+7*p.jaw,shaft=10+4*p.neck,w=53+15*p.shoulders
-  const r=13+11*p.rounding
-  const L={crown:[f+16+7*p.slope,t],chin:[f+13,bottom],hinge:[169,165],
-    throat:[126-shaft,211],shoulder:[138+w,244]}
-  const body=panel('body',[L.crown,[f,t+18],[f,bottom-14],L.chin,[124-shaft,bottom],
-    [167-shaft,165],L.throat,[138-w,223],[138-w,244],L.shoulder,[138+w,221],
-    [126+shaft,211],[167+shaft,165],[124+shaft,bottom],[b-12,bottom],[b,bottom-17],
-    [b,t+12],[b-14,t]],r)
-  const x=27-14*p.reach,y=93+10*p.tilt,h=24+8*p.thickness
-  const lens=x+17,a=b+26+15*p.pack
-  L.visor=[x,y]
-  L.aerial=[b+14+20*p.angle,t-22-8*p.antenna]
-  const [ax,ay]=L.aerial,d=10+3*p.spacing
-  const rise=207-13*p.plating
+  // Rotate the camera, lens and rear housing together around the optical axis origin.
+  const pitch=p.pitch*.38,c=Math.cos(pitch),s=Math.sin(pitch)
+  const point=(x,y)=>[128+c*(x-128)-s*(y-90),90+s*(x-128)+c*(y-90)]
+  const housing=(name,points,r)=>panel(name,points.map(([x,y])=>point(x,y)),r)
+  const f=87-12*p.width,b=174+16*p.width,t=56-15*p.height
+  const bottom=125+10*p.jaw,shaft=10+5*p.neck,w=54+22*p.shoulders
+  const r=13+12*p.rounding
+  const socket=point(128,bottom)
+  const hx=169+37*p.bend
+  // Keep the joint below the tilted underside even at the longest extension.
+  const hy=Math.max(165-15*p.hingeHeight,socket[1]+17+(hx-socket[0])*s/c)
+  const L={crown:point(f+16+12*p.slope,t),chin:point(f+10,bottom),socket,
+    hinge:[hx,hy],throat:[126-shaft,211],shoulder:[138+w,244]}
+  const body=panel('body',[L.crown,point(f,t+14),point(f,bottom-13),L.chin,
+    point(128-shaft,bottom),[hx-shaft,hy],L.throat,[138-w,223],[138-w,244],
+    L.shoulder,[138+w,221],[126+shaft,211],[hx+shaft,hy],point(128+shaft,bottom),
+    point(b-12,bottom),point(b,bottom-15),point(b,t+12),point(b-13,t)],r)
+
+  const x=36-20*p.reach,y=91+6*p.tilt,h=26+12*p.thickness
+  const lens=x+13+5*p.thickness,a=b+28+20*p.pack
+  L.visor=point(x,y)
+  const [mx,my]=point(b-24,t+6),d=11+6*p.spacing
+  const ax=clamp(mx+24+40*p.angle,d+4,252-d)
+  const ay=Math.max(d+4,my-39-22*p.antenna)
+  L.aerial=[ax,ay]
+  const rise=207-16*p.plating
   const parts=[
-    panel('visor',[[x,y-h],[x,y+h],[lens,y+h],[lens,y+h-9],[f+18,111],
-      [f+18,76],[lens,y-h+9],[lens,y-h]],4),
-    panel('sensors',[[b-25,93],[ax-4,ay],[ax+4,ay],[b-12,93]],3),
+    housing('visor',[[x,y-h],[x,y+h],[lens,y+h],[lens,y+h-8],[f+20,106],
+      [f+20,78],[lens,y-h+8],[lens,y-h]],3),
+    panel('sensors',[[mx-6,my+18],[ax-4,ay],[ax+4,ay],[mx+6,my+18]],3),
     disc('sensors',ax,ay,d),
-    panel('sensors',[[b-15,69],[a,82],[a,106],[b-15,115]],9),
-    disc('armor',...L.hinge,19),
+    housing('sensors',[[b-20,76],[a,81],[a,103],[b-20,110]],9),
+    disc('armor',hx,hy,18+9*p.joint),
     panel('armor',[[138-w-14,244],[138-w,rise],[138+w,rise],[138+w+14,244]],9)
   ]
   return {body,L,parts}
@@ -152,7 +164,7 @@ export function generateRobot({seed='npc-482',type,revisions={},overrides={}}){
   const base=sampleGroups(groupsForRobot(type),seed,revisions)
   const p={},corrections=[]
   for(const [key,value] of Object.entries(base)){
-    const scale=key==='neckLength'?1.65:type==='worker' && key==='rounding'?2:1.25
+    const scale=type==='scout'?1.65:key==='neckLength'?1.65:type==='worker' && key==='rounding'?2:1.25
     const target=overrides[key]??(value*scale+(profiles[type][key]??0))
     if(!Number.isFinite(target))throw Error('Invalid robot parameter')
     p[key]=clamp(target)
