@@ -1,10 +1,10 @@
-import {groupsForRobot,robotTypes} from './engine/robot.js'
-import {stream} from './engine/common/random.js'
+import {groupsForRobot,robotTypes} from '../engine/robot.js'
+import {stream} from '../engine/common/random.js'
 import assert from 'node:assert/strict'
-import {generateAvatar as gen,renderAvatar as svg} from './engine/index.js'
-import {identity,ages} from './engine/model.js'
-import {flatten,crossing} from './engine/common/check.js'
-import {data} from './engine/common/geometry.js'
+import {generateAvatar as gen,renderAvatar as svg} from '../engine/index.js'
+import {identity,ages} from '../engine/model.js'
+import {flatten,crossing} from '../engine/common/check.js'
+import {data} from '../engine/common/geometry.js'
 
 const genders=['male','neutral','female']
 const keys=Object.keys(identity(0))

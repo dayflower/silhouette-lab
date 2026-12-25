@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import {generateAvatar as gen,renderAvatar as svg} from './engine/index.js'
-import {spiritGroups,spiritTypes} from './engine/spirit.js'
-import {stream,formOf} from './engine/common/random.js'
-import {flatten,crossing,inside} from './engine/common/check.js'
-import {categories} from './categories.js'
+import {generateAvatar as gen,renderAvatar as svg} from '../engine/index.js'
+import {spiritGroups,spiritTypes} from '../engine/spirit.js'
+import {stream,formOf} from '../engine/common/random.js'
+import {flatten,crossing,inside} from '../engine/common/check.js'
+import {categories} from '../app/categories.js'
 
 assert.throws(()=>gen({kind:'spirit',type:'unknown'}))
 assert.throws(()=>gen({kind:'spirit',overrides:{length:'large'}}))

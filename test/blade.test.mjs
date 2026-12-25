@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import {generateAvatar as gen,renderAvatar as svg} from './engine/index.js'
-import {bladeGroups,bladeTypes} from './engine/blade.js'
-import {stream,formOf} from './engine/common/random.js'
-import {flatten,crossing} from './engine/common/check.js'
-import {categories} from './categories.js'
+import {generateAvatar as gen,renderAvatar as svg} from '../engine/index.js'
+import {bladeGroups,bladeTypes} from '../engine/blade.js'
+import {stream,formOf} from '../engine/common/random.js'
+import {flatten,crossing} from '../engine/common/check.js'
+import {categories} from '../app/categories.js'
 
 assert.throws(()=>gen({kind:'blade',type:'unknown'}))
 assert.throws(()=>gen({kind:'blade',overrides:{length:'large'}}))

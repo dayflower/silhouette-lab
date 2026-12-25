@@ -6,16 +6,16 @@
 2. Gender expression, age progression and correlated local variations.
 3. Procedural hair, facial hair and garment geometry.
 4. Comparison grids, continuous age control, detail editing, diagnostics, recipe import, sharing and transparent SVG export.
-5. Wolf, raptor, dragon, feline, worm and whale silhouettes with shared traits, covered by 24,000 generated cases in `test-beast.mjs`.
-6. Sword, saber, axe and scythe silhouettes with damage, cloth and chains, covered by 16,000 generated cases in `test-blade.mjs`.
-7. Wisp, gale, halo and frost spirits with drifting lights, covered by 16,000 generated cases in `test-spirit.mjs`.
+5. Wolf, raptor, dragon, feline, worm and whale silhouettes with shared traits, covered by 24,000 generated cases in `test/beast.test.mjs`.
+6. Sword, saber, axe and scythe silhouettes with damage, cloth and chains, covered by 16,000 generated cases in `test/blade.test.mjs`.
+7. Wisp, gale, halo and frost spirits with drifting lights, covered by 16,000 generated cases in `test/spirit.test.mjs`.
 8. Geometry checks, automated stress tests and browser inspection at each phase.
 
 The design separates a portable ES module engine from the browser editor. The public entry points are `generateAvatar(recipe)` and `renderAvatar(avatar, options)` in [engine/index.js](../engine/index.js). Intermediate anatomy and diagnostics remain available as JSON-compatible data. See [API usage](../README.md) and [design notes](GENERATION_DESIGN.md).
 
 ## Test report
 
-Measured locally with Node.js 24.19.0 using `node test.mjs`. The counted batch covers seeds npc-0 through npc-11999. Each gender and age combination appears 1,000 times. The first 10,800 are ordinary identities. The remaining 1,200 exercise all-low, all-high and mixed endpoint overrides. Additional regression checks are outside the timed batch.
+Measured locally with Node.js 24.19.0 using `node test/human.test.mjs`. The counted batch covers seeds npc-0 through npc-11999. Each gender and age combination appears 1,000 times. The first 10,800 are ordinary identities. The remaining 1,200 exercise all-low, all-high and mixed endpoint overrides. Additional regression checks are outside the timed batch.
 
 | Metric | Result |
 | --- | ---: |

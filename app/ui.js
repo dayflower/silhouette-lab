@@ -1,7 +1,7 @@
-import {stream} from './engine/common/random.js'
+import {stream} from '../engine/common/random.js'
 import {$,view,genders,labels,options,read,setView} from './view.js'
-import {generateAvatar,renderAvatar} from './engine/index.js'
-import {ages} from './engine/model.js'
+import {generateAvatar,renderAvatar} from '../engine/index.js'
+import {ages} from '../engine/model.js'
 import {editor} from './editor.js'
 import {categories} from './categories.js'
 const icons={

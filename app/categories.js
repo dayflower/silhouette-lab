@@ -1,7 +1,7 @@
-import {groupsForRobot,robotType} from './engine/robot.js'
-import {groupsForBeast} from './engine/beast.js'
-import {bladeGroups} from './engine/blade.js'
-import {spiritGroups} from './engine/spirit.js'
+import {groupsForRobot,robotType} from '../engine/robot.js'
+import {groupsForBeast} from '../engine/beast.js'
+import {bladeGroups} from '../engine/blade.js'
+import {spiritGroups} from '../engine/spirit.js'
 
 // Categories selected by type rather than gender and age.
 export const categories={

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import {generateAvatar as gen,renderAvatar as svg} from './engine/index.js'
-import {groupsForBeast,beastTypes} from './engine/beast.js'
-import {robotTypes} from './engine/robot.js'
-import {stream,formOf} from './engine/common/random.js'
-import {flatten,crossing} from './engine/common/check.js'
-import {categories} from './categories.js'
+import {generateAvatar as gen,renderAvatar as svg} from '../engine/index.js'
+import {groupsForBeast,beastTypes} from '../engine/beast.js'
+import {robotTypes} from '../engine/robot.js'
+import {stream,formOf} from '../engine/common/random.js'
+import {flatten,crossing} from '../engine/common/check.js'
+import {categories} from '../app/categories.js'
 
 assert.throws(()=>gen({kind:'beast',type:'unknown'}))
 assert.throws(()=>gen({kind:'beast',overrides:{size:'large'}}))

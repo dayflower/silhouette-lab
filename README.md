@@ -6,7 +6,7 @@ A standalone profile avatar editor and a portable, dependency-free SVG generator
 python3 -m http.server 8173 --bind 127.0.0.1
 ```
 
-Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `node test.mjs`, `node test-beast.mjs`, `node test-blade.mjs` and `node test-spirit.mjs`. They are independent and can run at the same time. No installation or build step is required.
+Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 using `npm test`, which runs every file in `test/` in parallel. To run one, use for example `node test/beast.test.mjs`. No installation or build step is required.
 
 ## Using the app
 

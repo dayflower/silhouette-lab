@@ -1,9 +1,9 @@
-import {generateAvatar,renderAvatar} from './engine/index.js'
-import {ages} from './engine/model.js'
-import {canTie} from './engine/layers.js'
+import {generateAvatar,renderAvatar} from '../engine/index.js'
+import {ages} from '../engine/model.js'
+import {canTie} from '../engine/layers.js'
 import {$,options,genders,view,setView} from './view.js'
 import {categories} from './categories.js'
-import {formOf} from './engine/common/random.js'
+import {formOf} from '../engine/common/random.js'
 
 const humanFields={
  'Head & bones':{aspect:'Skull aspect ratio',length:'Face length',strength:'Bone strength',flesh:'Fleshiness',round:'Face roundness',slope:'Forehead slope',brow:'Brow projection',depth:'Eye depth'},
