@@ -216,4 +216,4 @@ All generators use [shared modules](engine/common/) for seeded sampling, cubic p
 - `generateAvatar` returns the intermediate stages as `base`, `sex`, `aged`, `p`, `L`, `skull`, `body`, `guide`, `paths` and `corrections`. Each correction records the field or layer, original value or segment indices, and resolution.
 - Pass a `debug` object to `renderAvatar` with any of these boolean flags enabled — `skull`, `lines`, `points`, `names`, `controls`, `handles`, `outline`, `guide`, `layers`, `box`.
 
-See [generation design](GENERATION_DESIGN.md) and [implementation status](IMPLEMENTATION_STATUS.md).
+See [generation design](notes/GENERATION_DESIGN.md) and [implementation status](notes/IMPLEMENTATION_STATUS.md).

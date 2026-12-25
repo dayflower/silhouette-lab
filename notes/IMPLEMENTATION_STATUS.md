@@ -11,7 +11,7 @@
 7. Wisp, gale, halo and frost spirits with drifting lights, covered by 16,000 generated cases in `test-spirit.mjs`.
 8. Geometry checks, automated stress tests and browser inspection at each phase.
 
-The design separates a portable ES module engine from the browser editor. The public entry points are `generateAvatar(recipe)` and `renderAvatar(avatar, options)` in [engine/index.js](engine/index.js). Intermediate anatomy and diagnostics remain available as JSON-compatible data. See [API usage](README.md) and [design notes](GENERATION_DESIGN.md).
+The design separates a portable ES module engine from the browser editor. The public entry points are `generateAvatar(recipe)` and `renderAvatar(avatar, options)` in [engine/index.js](../engine/index.js). Intermediate anatomy and diagnostics remain available as JSON-compatible data. See [API usage](../README.md) and [design notes](GENERATION_DESIGN.md).
 
 ## Test report
 
