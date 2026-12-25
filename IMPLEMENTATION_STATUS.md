@@ -6,7 +6,7 @@
 2. Gender expression, age progression and correlated local variations.
 3. Procedural hair, facial hair and garment geometry.
 4. Japanese comparison grids, continuous age control, detail editing, diagnostics, recipe import, sharing and transparent SVG export.
-5. Wolf, raptor and dragon silhouettes with shared traits, covered by 12,000 generated cases in `test-beast.mjs`.
+5. Wolf, raptor, dragon and feline silhouettes with shared traits, covered by 16,000 generated cases in `test-beast.mjs`.
 6. Geometry checks, automated stress tests and browser inspection at each phase.
 
 The design separates a portable ES module engine from the browser editor. The public entry points are `generateAvatar(recipe)` and `renderAvatar(avatar, options)` in [engine/index.js](engine/index.js). Intermediate anatomy and diagnostics remain available as JSON-compatible data. See [API usage](README.md) and [design notes](GENERATION_DESIGN.md).

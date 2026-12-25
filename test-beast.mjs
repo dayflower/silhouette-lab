@@ -8,7 +8,7 @@ import {categories} from './categories.js'
 
 assert.throws(()=>gen({kind:'beast',type:'unknown'}))
 assert.throws(()=>gen({kind:'beast',overrides:{size:'large'}}))
-assert.deepEqual(beastTypes,['wolf','raptor','dragon'])
+assert.deepEqual(beastTypes,['wolf','raptor','dragon','feline'])
 assert.equal(gen({kind:'beast'}).type,'wolf')
 for(const [kind,types] of [['robot',robotTypes],['beast',beastTypes]]){
   const category=categories[kind]
@@ -23,6 +23,12 @@ for(const [kind,types] of [['robot',robotTypes],['beast',beastTypes]]){
   }
 }
 const beastKeys=Object.values(beastGroups).join(' ').split(' ')
+// Every type names its three crest and coat forms, and each one has its own shape.
+for(const type of beastTypes)for(const [key,names] of Object.entries(categories.beast.forms[type])){
+  assert.equal(new Set(names).size,3)
+  const shapes=[-1,0,1].map(v=>svg(gen({kind:'beast',type,overrides:{crestForm:0,coat:0,[key]:v}})))
+  assert.equal(new Set(shapes).size,3,type+' '+key)
+}
 // Pass type names to check only those, for example in parallel processes.
 const selected=process.argv.length>2?process.argv.slice(2):beastTypes
 assert.ok(selected.every(type=>beastTypes.includes(type)))

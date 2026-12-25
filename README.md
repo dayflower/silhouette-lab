@@ -10,7 +10,7 @@ Open [the local app](http://127.0.0.1:8173/). Run the tests with Node.js 24 usin
 
 ## Using the app
 
-- Select 人間 (human), ロボット (robot) or 獣 (beast) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show three species for each seed or three coat volumes for the same animal.
+- Select 人間 (human), ロボット (robot) or 獣 (beast) next to the page title. Each category remembers its last edited selection for this session. Robot comparisons show three uses for each seed or three armor levels for the same machine. Beast comparisons show four species for each seed or three coat volumes for the same animal.
 - Enter a master seed and submit to derive 96 portrait seeds. Submitting the unchanged seed picks a new master. The dice button also randomizes it. The small circular arrow rerolls one identity, including its variants in comparison rows.
 - Open a card to edit it. The editor works on a separate copy of the selection. For humans, use the age and gender controls to compare a specific identity. The comparison tabs use the first nine seed slots. Horizontal scrolling preserves the comparison order on narrow displays.
 - Changes are local to the page. Save JSON or copy a share URL before selecting another portrait. The URL fragment stores generation and rendering settings. Recipients need access to the same application version at the URL's origin.
@@ -92,7 +92,7 @@ Use `showVisor`, `showSensors` and `showArmor` to hide optional parts. The struc
 
 ### Beasts
 
-Select `beast` to use the [beast generator](engine/beast.js). The types are `wolf` (default), `raptor` and `dragon`.
+Select `beast` to use the [beast generator](engine/beast.js). The types are `wolf` (default), `raptor`, `dragon` and `feline`.
 
 ```js
 const beast = generateAvatar({
@@ -107,13 +107,13 @@ const beastSvg = renderAvatar(beast, { showMane: false })
 
 All types share the same parameters and seeded values, which each outline interprets in its own way. Overrides set absolute values from −1 to 1.
 
-| Revision | Parameters | Wolf | Raptor | Dragon |
-| --- | --- | --- | --- | --- |
-| `head` | size, brow, jaw, pitch | head | head | head |
-| `muzzle` | length, depth, hook, mouth | muzzle | beak | snout and fang |
-| `crest` | crestLength, angle, curve, crestForm | ears | crest feathers | horns |
-| `mane` | volume, spike, flow, coat | fur | feathers | dorsal spines |
-| `frame` | neck, chest, posture | neck and chest | neck and chest | neck and chest |
+| Revision | Parameters | Wolf | Raptor | Dragon | Feline |
+| --- | --- | --- | --- | --- | --- |
+| `head` | size, brow, jaw, pitch | head | head | head | head |
+| `muzzle` | length, depth, hook, mouth | muzzle | beak | snout and fang | muzzle and fang |
+| `crest` | crestLength, angle, curve, crestForm | ears | crest feathers | horns | ears |
+| `mane` | volume, spike, flow, coat | fur | feathers | dorsal spines | fur |
+| `frame` | neck, chest, posture | neck and chest | neck and chest | neck and chest | neck and chest |
 
 `crestForm` and `coat` select distinct shapes. Values below −1/3, up to 1/3 and above 1/3 choose the first, second and third form.
 
@@ -122,6 +122,9 @@ All types share the same parameters and seeded values, which each outline interp
 | Wolf | upright, pinned, large ears | short, regular, heavy fur |
 | Raptor | swept crest, ear tufts, long plumes | sleek, regular, collar |
 | Dragon | swept, ram, multiple horns | spines, fin, mane |
+| Feline | round, pointed, flattened ears | short fur, cheek ruff, mane |
+
+Combine feline forms to suggest a species. Round ears with a cheek ruff resemble a tiger, round ears with a mane a lion, and pointed ears with short fur a domestic cat. Stripes are not drawn. High `hook` values grow saber-like fangs.
 
 Use `showCrest` and `showMane` to hide the optional parts. Results have the same fields as robots.
 

@@ -22,7 +22,7 @@ export const categories={
   },
   beast:{
     subject:'個体',typeLabel:'種族',defaultType:'wolf',
-    types:{wolf:'狼',raptor:'猛禽',dragon:'竜'},
+    types:{wolf:'狼',raptor:'猛禽',dragon:'竜',feline:'猫科'},
     tabs:[['beast','種族比較'],['mane','毛並み比較']],
     levels:['控えめ','標準','豊か'],levelKeys:['volume'],
     normalize:type=>type??'wolf',
@@ -37,17 +37,20 @@ export const categories={
     },
     typeLabels:{
       raptor:{crestForm:'冠羽の型',coat:'羽毛の型',mouth:'嘴の開き',length:'嘴の長さ',depth:'嘴の厚さ',hook:'嘴の曲がり',crestLength:'冠羽の長さ',volume:'羽毛の量',spike:'羽先の鋭さ',flow:'羽の寝かせ方'},
-      dragon:{crestForm:'角の型',coat:'背の型',hook:'上顎の牙の長さ',crestLength:'角の長さ',volume:'背棘の大きさ',spike:'背棘の鋭さ',flow:'背棘の寝かせ方'}
+      dragon:{crestForm:'角の型',coat:'背の型',hook:'上顎の牙の長さ',crestLength:'角の長さ',volume:'背棘の大きさ',spike:'背棘の鋭さ',flow:'背棘の寝かせ方'},
+      feline:{hook:'牙の長さ'}
     },
     // Names of the shapes selected by the low, middle and high thirds of a control.
     forms:{
       wolf:{crestForm:['立ち耳','伏せ耳','大耳'],coat:['短毛','標準','豊かな毛']},
       raptor:{crestForm:['冠羽','角羽','長い飾り羽'],coat:['滑らか','標準','襟巻き']},
-      dragon:{crestForm:['後ろ角','巻き角','多角'],coat:['棘','背びれ','たてがみ']}
+      dragon:{crestForm:['後ろ角','巻き角','多角'],coat:['棘','背びれ','たてがみ']},
+      feline:{crestForm:['丸耳','尖り耳','伏せ耳'],coat:['短毛','頬毛','たてがみ']}
     },
     typeTitles:{
       raptor:{口元:'嘴','耳・角':'冠羽',毛並み:'羽毛'},
-      dragon:{'耳・角':'角',毛並み:'背棘'}
+      dragon:{'耳・角':'角',毛並み:'背棘'},
+      feline:{口元:'口元・牙','耳・角':'耳'}
     }
   }
 }
